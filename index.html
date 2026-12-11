@@ -1,1 +1,3593 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="CAFE Game Editor — конструктор интерактивных учебных игр для преподавателей (оптимизирован для GitHub Pages).">
+<title>CAFE Game Editor — Да! Доступный Английский!</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff6b35'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='36'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Fredoka:wght@500;600;700&family=Montserrat:wght@600;700;800&family=Nunito:wght@600;700;800;900&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff7ed;
+    --panel: #ffffff;
+    --border: #fed7aa;
+    --primary: #ff6b35;
+    --primary-dark: #e85520;
+    --secondary: #00b4d8;
+    --accent: #ffb703;
+    --success: #2ec4b6;
+    --danger: #e63946;
+    --purple: #7209b7;
+    --text: #2b2d42;
+    --muted: #6c757d;
+    --shadow: 0 8px 24px rgba(255, 107, 53, 0.14);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #fff3e0 0%, #ffe8d6 50%, #e0fbfc 100%);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
 
+  .topbar {
+    background: linear-gradient(90deg, #ff6b35 0%, #ff9f1c 55%, #ffbe0b 100%);
+    color: #fff;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 4px 16px rgba(232, 85, 32, 0.25);
+    z-index: 20;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 40px; height: 40px; border-radius: 12px; background: #fff; color: var(--primary);
+    display: grid; place-items: center; font-size: 22px; box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+  }
+  .brand h1 {
+    font-family: 'Fredoka', 'Nunito', sans-serif;
+    font-size: 19px; line-height: 1.1; text-shadow: 0 2px 0 rgba(0,0,0,0.15);
+  }
+  .brand small { font-size: 11px; opacity: 0.95; display: block; }
+  .brand small a { color: #fff; font-weight: 800; text-decoration: underline; }
+
+  .top-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .btn {
+    border: none; border-radius: 11px; padding: 7px 12px;
+    font-family: 'Nunito', system-ui, sans-serif; font-weight: 800; font-size: 12.5px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.18);
+  }
+  .btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.18); }
+  .btn-white { background: #fff; color: var(--primary-dark); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-info { background: var(--secondary); color: #fff; }
+  .btn-purple { background: var(--purple); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-accent { background: var(--accent); color: #2b2d42; }
+  .btn-dark { background: #1e293b; color: #fff; }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 9px; }
+
+  /* GitHub Size Meter Pill */
+  .gh-meter {
+    background: rgba(15, 23, 42, 0.88);
+    color: #fff;
+    border-radius: 11px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 2px solid rgba(255,255,255,0.28);
+    transition: transform 0.12s, border-color 0.2s;
+  }
+  .gh-meter:hover { transform: translateY(-1px); border-color: #fff; }
+  .gh-dot { width: 9px; height: 9px; border-radius: 50%; background: #2ec4b6; flex-shrink: 0; }
+  .gh-meter.warn .gh-dot { background: #ffb703; }
+  .gh-meter.over { background: #991b1b; border-color: #fca5a5; }
+  .gh-meter.over .gh-dot { background: #fecaca; }
+
+  .workspace {
+    display: grid; grid-template-columns: 495px 1fr; flex: 1; overflow: hidden;
+    gap: 14px; padding: 12px 14px;
+  }
+
+  .editor-pane {
+    background: var(--panel); border-radius: var(--radius); border: 2px solid var(--border);
+    box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden;
+  }
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px;
+    background: #fff8f1; border-bottom: 2px solid var(--border);
+  }
+  .tab-btn {
+    border: 2px solid transparent; background: #fff; color: var(--text); border-radius: 10px;
+    padding: 8px 6px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 12px;
+    cursor: pointer; transition: 0.15s; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  }
+  .tab-btn.active {
+    background: var(--primary); color: #fff; border-color: var(--primary-dark);
+    box-shadow: 0 3px 0 var(--primary-dark);
+  }
+  .tab-content { flex: 1; overflow-y: auto; padding: 14px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .card {
+    background: #fffbf7; border: 2px solid #ffe4cc; border-radius: 14px;
+    padding: 12px; margin-bottom: 12px;
+  }
+  .card h3 {
+    font-size: 14px; font-weight: 900; color: var(--primary-dark); margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 800; margin-bottom: 4px; color: #4a4e69; }
+  .field input[type="text"],
+  .field input[type="number"],
+  .field select,
+  .field textarea {
+    width: 100%; padding: 8px 10px; border: 2px solid #e9d8c8; border-radius: 10px;
+    font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700;
+    background: #fff; color: var(--text); transition: border-color 0.15s;
+  }
+  .field textarea { resize: vertical; min-height: 70px; line-height: 1.4; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--primary); }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .color-wrap { display: flex; align-items: center; gap: 6px; }
+  .color-wrap input[type="color"] {
+    width: 36px; height: 32px; border: 2px solid #e9d8c8; border-radius: 8px;
+    cursor: pointer; padding: 2px; background: #fff;
+  }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 0; border-bottom: 1px dashed #f3d5b5; gap: 10px;
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-row label { margin: 0; font-size: 12.5px; font-weight: 800; }
+  .switch { width: 44px; height: 24px; position: relative; display: inline-block; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; background: #cbd5e1; border-radius: 24px; cursor: pointer; transition: 0.2s;
+  }
+  .slider:before {
+    content: ""; position: absolute; width: 18px; height: 18px; left: 3px; bottom: 3px;
+    background: #fff; border-radius: 50%; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .switch input:checked + .slider { background: var(--success); }
+  .switch input:checked + .slider:before { transform: translateX(20px); }
+
+  .asset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  .asset-item {
+    background: #fff; border: 2px solid #ffe4cc; border-radius: 12px; padding: 8px;
+    display: flex; flex-direction: column; gap: 6px; position: relative;
+  }
+  .asset-thumb {
+    width: 100%; height: 74px; border-radius: 8px;
+    background: repeating-conic-gradient(#f1f5f9 0% 25%, #ffffff 0% 50%) 50% / 14px 14px;
+    display: grid; place-items: center; overflow: hidden; position: relative;
+  }
+  .asset-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .asset-thumb .sprite-preview {
+    width: 68px; height: 68px; background-repeat: no-repeat;
+  }
+  .asset-size-tag {
+    position: absolute; bottom: 2px; right: 3px; font-size: 9.5px; font-weight: 900;
+    background: rgba(15,23,42,0.75); color: #fff; padding: 1px 5px; border-radius: 6px;
+  }
+  .asset-del {
+    position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%;
+    border: none; background: var(--danger); color: #fff; font-weight: 900;
+    cursor: pointer; font-size: 12px; line-height: 1; z-index: 2;
+  }
+  .asset-wand {
+    position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%;
+    border: none; background: var(--purple); color: #fff; font-weight: 900;
+    cursor: pointer; font-size: 12px; line-height: 1; display: grid; place-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 2;
+  }
+  .asset-wand:hover { filter: brightness(1.15); transform: scale(1.08); }
+
+  .food-row {
+    background: #fff; border: 2px solid #ffe4cc; border-radius: 12px; padding: 8px;
+    margin-bottom: 8px; display: grid; grid-template-columns: 56px 1fr auto; gap: 8px; align-items: center;
+  }
+  .food-thumb {
+    width: 56px; height: 56px; border-radius: 10px;
+    background: repeating-conic-gradient(#f1f5f9 0% 25%, #ffffff 0% 50%) 50% / 12px 12px;
+    display: grid; place-items: center; overflow: hidden; cursor: pointer; border: 1px dashed var(--primary);
+  }
+  .food-thumb img { width: 100%; height: 100%; object-fit: contain; }
+  .food-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .food-fields input { padding: 4px 6px !important; font-size: 12px !important; }
+  .food-actions { display: flex; flex-direction: column; gap: 4px; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; background: #ffe8d6; color: var(--primary-dark);
+  }
+  .hint { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+  /* Preview Pane & Mode Switcher */
+  .preview-pane {
+    background: #1e293b; border-radius: var(--radius); border: 2px solid #334155;
+    box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden;
+  }
+  .preview-bar {
+    background: #0f172a; color: #f8fafc; padding: 8px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .mode-switch {
+    display: inline-flex;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 3px;
+    gap: 4px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 6px 11px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .mode-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .mode-btn.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(255,107,53,0.4);
+  }
+  .mode-btn.active.m-start { background: #ff9f1c; color: #1e293b; }
+  .mode-btn.active.m-game { background: #2ec4b6; color: #0f172a; }
+  .mode-btn.active.m-end { background: #8338ec; color: #fff; }
+
+  .preview-frame-wrap { flex: 1; position: relative; background: #0b1120; }
+  #previewFrame { width: 100%; height: 100%; border: none; background: #fff; }
+
+  .sub-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+  }
+  .sub-tab-btn {
+    border: 2px solid #fed7aa; background: #fff; color: var(--text); border-radius: 11px;
+    padding: 9px; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 13px;
+    cursor: pointer; transition: 0.15s;
+  }
+  .sub-tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary-dark); }
+  .screen-editor-box { display: none; }
+  .screen-editor-box.active { display: block; }
+
+  .copyright-bar {
+    background: #fff8f1; border-top: 1px solid var(--border); padding: 4px 14px;
+    font-size: 11px; color: #6c757d; display: flex; justify-content: space-between; flex-shrink: 0;
+  }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    background: #fff; border-radius: 18px; max-width: 720px; width: 100%; max-height: 90vh;
+    overflow-y: auto; padding: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3); border: 3px solid var(--primary);
+  }
+  .modal-box h2 { margin-bottom: 10px; color: var(--primary-dark); font-size: 18px; }
+  .modal-box textarea {
+    width: 100%; height: 160px; font-family: monospace; font-size: 12px;
+    padding: 10px; border-radius: 10px; border: 2px solid #e2e8f0; background: #f8fafc;
+  }
+  .tpl-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #fff; border: 2px solid #ffe4cc; border-radius: 10px; padding: 8px 10px; margin-bottom: 6px;
+  }
+
+  /* Optimizer Modal Styles */
+  .size-bar-wrap {
+    width: 100%; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden;
+    margin: 8px 0 6px; border: 1px solid #cbd5e1;
+  }
+  .size-bar-fill {
+    height: 100%; background: #2ec4b6; transition: width 0.25s, background 0.25s;
+  }
+  .asset-report-list {
+    max-height: 220px; overflow-y: auto; border: 2px solid #ffe4cc; border-radius: 12px;
+    padding: 6px; background: #fffbf7; margin: 10px 0;
+  }
+  .asset-report-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 8px; border-bottom: 1px dashed #fed7aa; font-size: 12.5px;
+  }
+  .asset-report-row:last-child { border-bottom: none; }
+  .gh-steps {
+    background: #f0fdfa; border: 2px solid #99f6e4; border-radius: 12px;
+    padding: 10px 12px; font-size: 12px; line-height: 1.45; margin-top: 10px; color: #134e4a;
+  }
+  .gh-steps b { color: #0f766e; }
+
+  .ed-toast {
+    position: fixed; bottom: 34px; right: 20px; background: #0f172a; color: #fff;
+    padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 800;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.3); z-index: 200; opacity: 0; pointer-events: none;
+    transform: translateY(10px); transition: 0.25s;
+  }
+  .ed-toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1024px) {
+    .workspace { grid-template-columns: 1fr; overflow-y: auto; }
+    .preview-pane { min-height: 520px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ed-toast" id="edToast"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">☕</div>
+    <div>
+      <h1>CAFE Game Editor <span style="font-size:11.5px;opacity:.92;">GitHub Ready • &le;25 МБ</span></h1>
+      <small>© Да! Доступный Английский! — <a href="https://vk.ru/club221025676" target="_blank" rel="noopener">vk.ru/club221025676</a></small>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="gh-meter" id="ghSizeMeter" onclick="openOptimizerModal()" title="Нажмите, чтобы сжать ассеты под лимит GitHub 25 МБ">
+      <span class="gh-dot"></span>
+      <span id="ghSizeText">📦 0.1 / 25 МБ</span>
+    </button>
+    <button class="btn btn-white" onclick="refreshPreview(true)">▶ Обновить</button>
+    <button class="btn btn-accent" onclick="exportJSON()">💾 JSON</button>
+    <button class="btn btn-white" onclick="document.getElementById('importJsonInput').click()">📂 JSON</button>
+    <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importJSON(event)">
+    <button class="btn btn-success" onclick="downloadGameHTML(false)">⬇ Скачать HTML</button>
+    <button class="btn btn-dark" onclick="downloadGameHTML(true)" title="Скачать сжатый index.html для мгновенной загрузки в GitHub Pages">🐙 index.html</button>
+    <button class="btn btn-purple" onclick="openGeniallyModal()">🧩 Genially</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <section class="editor-pane">
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="switchTab('questions', this)">1. Вопросы</button>
+      <button class="tab-btn" onclick="switchTab('assets', this)">2. Герои и Еда</button>
+      <button class="tab-btn" onclick="switchTab('mechanics', this)">3. Магазин и Игра</button>
+      <button class="tab-btn" onclick="switchTab('design', this)">4. Дизайн и Язык</button>
+      <button class="tab-btn" onclick="switchTab('screens', this)">5. Старт и Финал</button>
+      <button class="tab-btn" onclick="switchTab('templates', this)">6. Шаблоны и GitHub</button>
+    </nav>
+
+    <div class="tab-content">
+      <!-- TAB 1: QUESTIONS -->
+      <div id="tab-questions" class="tab-panel active">
+        <div class="card">
+          <h3>📝 Загрузка вопросов едиными полями <span class="badge" id="qCountBadge">0 вопросов</span></h3>
+          <div class="hint" style="margin-bottom:8px;">
+            Каждая строка соответствует одному вопросу (строка 1 вопроса = строка 1 верного ответа = строка 1 дистракторов). В поле дистракторов разделяйте ложные варианты знаком <b>;</b> или <b>|</b>.
+          </div>
+          <div class="field">
+            <label>Вопросы (по одному в строке)</label>
+            <textarea id="bulkQuestions" rows="5" oninput="syncQuestionsFromBulk()"></textarea>
+          </div>
+          <div class="field">
+            <label>Верные ответы (по одному в строке)</label>
+            <textarea id="bulkCorrect" rows="5" oninput="syncQuestionsFromBulk()"></textarea>
+          </div>
+          <div class="field">
+            <label>Ложные ответы / дистракторы (через ; или | в каждой строке)</label>
+            <textarea id="bulkDistractors" rows="5" oninput="syncQuestionsFromBulk()"></textarea>
+          </div>
+          <div class="row-2">
+            <button class="btn btn-info btn-sm" onclick="shuffleQuestionsDemo()">🎲 Загрузить пример (EN)</button>
+            <button class="btn btn-danger btn-sm" onclick="clearQuestions()">🗑 Очистить поля</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>⚙ Настройки вопросов</h3>
+          <div class="toggle-row">
+            <label>Перемешивать порядок вопросов</label>
+            <label class="switch"><input type="checkbox" id="optShuffleQ" onchange="updateState(false)"><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <label>Показывать кнопку «Повторить ошибки» в финале</label>
+            <label class="switch"><input type="checkbox" id="optRetryErrors" onchange="updateState(false)"><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: HEROES & FOOD -->
+      <div id="tab-assets" class="tab-panel">
+        <div class="card">
+          <h3>📏 Размер и посадка героев за стойкой</h3>
+          <div class="field">
+            <label>Размер героев: <b id="heroSizeVal">140</b> px</label>
+            <input type="range" id="heroSize" min="70" max="240" value="140" style="width:100%;" oninput="document.getElementById('heroSizeVal').textContent=this.value; updateState(true, 'game');">
+          </div>
+          <div class="field">
+            <label>Сдвиг по вертикали (Y): <b id="heroOffsetYVal">0</b> px <span style="font-weight:600;color:#6c757d;">(− вверх / + вниз)</span></label>
+            <input type="range" id="heroOffsetY" min="-120" max="120" value="0" style="width:100%;" oninput="document.getElementById('heroOffsetYVal').textContent=this.value; updateState(true, 'game');">
+          </div>
+          <div class="field">
+            <label>Сдвиг по горизонтали (X): <b id="heroOffsetXVal">0</b> px <span style="font-weight:600;color:#6c757d;">(− влево / + вправо)</span></label>
+            <input type="range" id="heroOffsetX" min="-120" max="120" value="0" style="width:100%;" oninput="document.getElementById('heroOffsetXVal').textContent=this.value; updateState(true, 'game');">
+          </div>
+          <div class="field" style="margin-bottom:4px;">
+            <label>Высота стойки снизу (% экрана): <b id="counterHeightVal">22</b>%</label>
+            <input type="range" id="counterHeightPct" min="12" max="36" value="22" style="width:100%;" oninput="document.getElementById('counterHeightVal').textContent=this.value; updateState(true, 'game');">
+          </div>
+          <button class="btn btn-white btn-sm" style="margin-top:6px;" onclick="resetHeroPosition()">↺ Сбросить позицию героев</button>
+        </div>
+
+        <div class="card">
+          <h3>🪄 Автоудаление белого фона и сжатие (WebP)</h3>
+          <div class="toggle-row">
+            <label>Убирать белый фон при загрузке героев, еды и монеты</label>
+            <label class="switch"><input type="checkbox" id="optAutoRemoveBg" checked onchange="updateState(false)"><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <label>Автосжатие картинок и GIF в WebP под GitHub (&le;25 МБ)</label>
+            <label class="switch"><input type="checkbox" id="optAutoCompress" checked onchange="updateState(false)"><span class="slider"></span></label>
+          </div>
+          <div class="field" style="margin-top:8px;margin-bottom:0;">
+            <label>Чувствительность удаления фона: <b id="bgTolVal">38</b></label>
+            <input type="range" id="bgTolerance" min="10" max="80" value="38" style="width:100%;" oninput="document.getElementById('bgTolVal').textContent=this.value; updateState(false);">
+          </div>
+          <div class="hint">Тяжёлые GIF (в Chrome/Edge) автоматически сжимаются в анимированный WebP-спрайт (в 5–20 раз легче) с сохранением анимации и прозрачности.</div>
+        </div>
+
+        <div class="card">
+          <h3>🧑‍🍳 Герои-посетители <span class="badge" id="heroCountBadge">0 / 10</span></h3>
+          <div class="hint" style="margin-bottom:8px;">Загрузите до 10 картинок или GIF с компьютера. Нажмите <b>🪄</b> на карточке, чтобы убрать белый фон вручную.</div>
+          <input type="file" id="heroUpload" accept="image/*" multiple style="display:none" onchange="uploadHeroes(event)">
+          <div class="row-2">
+            <button class="btn btn-primary btn-sm" onclick="document.getElementById('heroUpload').click()">➕ Загрузить героев (PNG/GIF)</button>
+            <button class="btn btn-white btn-sm" onclick="resetDefaultHeroes()">↺ Стандартные герои</button>
+          </div>
+          <div class="asset-grid" id="heroGrid"></div>
+        </div>
+
+        <div class="card">
+          <h3>🍔 Еда и меню кафе</h3>
+          <div class="hint" style="margin-bottom:8px;">Нажмите на картинку блюда, чтобы заменить её своей. Запасы еды пополняются <b>только за верные ответы</b>, а в магазине блюда открываются и улучшаются.</div>
+          <div id="foodList"></div>
+          <button class="btn btn-success btn-sm" onclick="addNewFood()">➕ Добавить блюдо</button>
+        </div>
+
+        <div class="card">
+          <h3>🪙 Игровая валюта (монета)</h3>
+          <div class="row-2" style="align-items:center;">
+            <div class="field" style="margin:0;">
+              <label>Название валюты</label>
+              <input type="text" id="coinName" oninput="updateState(true)">
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;padding-top:16px;">
+              <img id="coinPreviewImg" src="" style="width:36px;height:36px;object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#f1f5f9 0% 25%,#fff 0% 50%) 50%/10px 10px;border:1px solid #fed7aa;">
+              <input type="file" id="coinUpload" accept="image/*" style="display:none" onchange="uploadSingleImage(event, 'coinImg', true)">
+              <button class="btn btn-accent btn-sm" onclick="document.getElementById('coinUpload').click()">Загрузить</button>
+              <button class="btn btn-purple btn-sm" title="Убрать белый фон у монеты" onclick="cleanSingleImgBg('coinImg')">🪄</button>
+              <button class="btn btn-white btn-sm" onclick="resetCoinImg()">↺</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SHOP & MECHANICS -->
+      <div id="tab-mechanics" class="tab-panel">
+        <div class="card">
+          <h3>🎮 Игровые механики</h3>
+          <div class="row-2">
+            <div class="field">
+              <label>Таймер игры (сек, 0 = выкл)</label>
+              <input type="number" id="gameTimer" min="0" max="3600" oninput="updateState(false, 'game')">
+            </div>
+            <div class="field">
+              <label>Количество жизней (0 = безлимит)</label>
+              <input type="number" id="gameLives" min="0" max="20" oninput="updateState(false, 'game')">
+            </div>
+          </div>
+          <div class="row-3">
+            <div class="field">
+              <label>Монет за ответ</label>
+              <input type="number" id="coinsPerQ" min="1" max="500" oninput="updateState(false)">
+            </div>
+            <div class="field">
+              <label>Баллов за подачу</label>
+              <input type="number" id="pointsPerServe" min="1" max="500" oninput="updateState(false)">
+            </div>
+            <div class="field">
+              <label>Стартовые монеты</label>
+              <input type="number" id="startCoins" min="0" max="5000" oninput="updateState(false, 'game')">
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Слотов посетителей (2–4)</label>
+              <input type="number" id="customerSlots" min="2" max="4" oninput="updateState(false, 'game')">
+            </div>
+            <div class="field">
+              <label>Терпение гостя (сек, 0 = бесконечно)</label>
+              <input type="number" id="patienceSec" min="0" max="120" oninput="updateState(false, 'game')">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>⚡ Бонусы, страйки и магазин</h3>
+          <div class="toggle-row">
+            <label>Включить Магазин продуктов и улучшений</label>
+            <label class="switch"><input type="checkbox" id="optShop" onchange="updateState(false, 'game')"><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <label>Включить Страйки (комбо-множитель)</label>
+            <label class="switch"><input type="checkbox" id="optStreaks" onchange="updateState(false, 'game')"><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <label>Бонус «50/50» (убрать неверные ответы)</label>
+            <label class="switch"><input type="checkbox" id="optBonus5050" onchange="updateState(false, 'game')"><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <label>Бонус «Заморозка таймера» (+15 сек)</label>
+            <label class="switch"><input type="checkbox" id="optBonusFreeze" onchange="updateState(false, 'game')"><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <label>Бонус «Щит от ошибки»</label>
+            <label class="switch"><input type="checkbox" id="optBonusShield" onchange="updateState(false, 'game')"><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <label>Бонус «2x Монеты» (на 30 сек)</label>
+            <label class="switch"><input type="checkbox" id="optBonusDouble" onchange="updateState(false, 'game')"><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: DESIGN, LANGUAGE & SOUND -->
+      <div id="tab-design" class="tab-panel">
+        <div class="card">
+          <h3>🌍 Язык интерфейса готовой игры</h3>
+          <div class="field">
+            <label>Язык кнопок, магазина, бонусов и подсказок в игре</label>
+            <select id="gameLang" onchange="updateState(false)">
+              <option value="ru">🇷🇺 Русский (RU)</option>
+              <option value="en">🇬🇧 English (EN)</option>
+              <option value="de">🇩🇪 Deutsch (DE)</option>
+              <option value="fr">🇫🇷 Français (FR)</option>
+              <option value="es">🇪🇸 Español (ES)</option>
+              <option value="it">🇮🇹 Italiano (IT)</option>
+            </select>
+          </div>
+          <button class="btn btn-info btn-sm" onclick="applyLangDefaultsToScreens()">✨ Перевести тексты старта и финала</button>
+        </div>
+
+        <div class="card">
+          <h3>🎨 Шрифты, размеры и цвета игрового поля</h3>
+          <div class="row-2">
+            <div class="field">
+              <label>Шрифт игры</label>
+              <select id="fontFamily" onchange="updateState(true, 'game')">
+                <option value="'Fredoka', 'Nunito', sans-serif">Fredoka (мультяшный)</option>
+                <option value="'Nunito', sans-serif">Nunito (мягкий)</option>
+                <option value="'Comfortaa', sans-serif">Comfortaa (округлый)</option>
+                <option value="'Rubik', sans-serif">Rubik (современный)</option>
+                <option value="'Montserrat', sans-serif">Montserrat (строгий)</option>
+                <option value="'Comic Sans MS', cursive">Comic Sans</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Базовый размер текста (px)</label>
+              <input type="number" id="fontSize" min="12" max="28" oninput="updateState(true, 'game')">
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Размер заголовков (px)</label>
+              <input type="number" id="titleSize" min="20" max="60" oninput="updateState(true, 'game')">
+            </div>
+            <div class="field">
+              <label>Цвет текста</label>
+              <div class="color-wrap"><input type="color" id="colorText" oninput="updateState(true, 'game')"><span class="hint">Основной</span></div>
+            </div>
+          </div>
+          <div class="row-3">
+            <div class="field">
+              <label>Цвет акцента</label>
+              <div class="color-wrap"><input type="color" id="colorPrimary" oninput="updateState(true, 'game')"></div>
+            </div>
+            <div class="field">
+              <label>Цвет кнопок</label>
+              <div class="color-wrap"><input type="color" id="colorBtn" oninput="updateState(true, 'game')"></div>
+            </div>
+            <div class="field">
+              <label>Цвет стойки</label>
+              <div class="color-wrap"><input type="color" id="colorCounter" oninput="updateState(true, 'game')"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🖼 Фоновая картинка кафе</h3>
+          <div class="field">
+            <label>Готовая тема фона</label>
+            <select id="bgPreset" onchange="updateState(true, 'game')">
+              <option value="cozy">Уютное кафе (тёплый градиент)</option>
+              <option value="bakery">Розовая кондитерская</option>
+              <option value="space">Космическое кафе</option>
+              <option value="jungle">Тропическое бистро</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="file" id="bgUpload" accept="image/*" style="display:none" onchange="uploadSingleImage(event, 'bgImage', false, 'game')">
+            <button class="btn btn-primary btn-sm" onclick="document.getElementById('bgUpload').click()">🖼 Загрузить свой фон</button>
+            <button class="btn btn-white btn-sm" onclick="clearField('bgImage', 'game')">✖ Убрать фон</button>
+            <span class="hint" id="bgStatus">Стандартный</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🔊 Музыка и звуковые эффекты</h3>
+          <div class="toggle-row">
+            <label>Встроенные звуки (ответы, покупки, герои)</label>
+            <label class="switch"><input type="checkbox" id="optSfx" onchange="updateState(false)"><span class="slider"></span></label>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
+            <input type="file" id="bgmUpload" accept="audio/*" style="display:none" onchange="uploadAudio(event)">
+            <button class="btn btn-info btn-sm" onclick="document.getElementById('bgmUpload').click()">🎵 Загрузить фоновую музыку</button>
+            <button class="btn btn-white btn-sm" onclick="clearField('bgMusic')">✖ Убрать</button>
+          </div>
+          <div class="hint" id="bgmStatus" style="margin-top:4px;">Музыка не загружена (рекомендуется MP3 до 3–5 МБ)</div>
+        </div>
+      </div>
+
+      <!-- TAB 5: START & END SCREENS (LIVE EDITING) -->
+      <div id="tab-screens" class="tab-panel">
+        <div class="sub-tabs">
+          <button class="sub-tab-btn active" id="subBtnStart" onclick="switchScreenEditor('start')">🚀 Стартовая страница</button>
+          <button class="sub-tab-btn" id="subBtnEnd" onclick="switchScreenEditor('end')">🏆 Финальная страница</button>
+        </div>
+
+        <!-- START SCREEN EDITOR -->
+        <div id="screenEd-start" class="screen-editor-box active">
+          <div class="card">
+            <h3>📝 Тексты стартовой страницы</h3>
+            <div class="field">
+              <label>Заголовок игры</label>
+              <input type="text" id="startTitle" oninput="updateState(true, 'start')">
+            </div>
+            <div class="field">
+              <label>Описание / инструкция для учеников</label>
+              <textarea id="startDesc" rows="3" oninput="updateState(true, 'start')"></textarea>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Текст кнопки старта</label>
+              <input type="text" id="startBtnText" oninput="updateState(true, 'start')">
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🎨 Шрифт, размеры и цвета старта</h3>
+            <div class="field">
+              <label>Шрифт стартовой страницы</label>
+              <select id="startFont" onchange="updateState(true, 'start')">
+                <option value="">Как основной шрифт игры</option>
+                <option value="'Fredoka', 'Nunito', sans-serif">Fredoka (мультяшный)</option>
+                <option value="'Nunito', sans-serif">Nunito (мягкий)</option>
+                <option value="'Comfortaa', sans-serif">Comfortaa (округлый)</option>
+                <option value="'Rubik', sans-serif">Rubik (современный)</option>
+                <option value="'Montserrat', sans-serif">Montserrat (строгий)</option>
+                <option value="'Comic Sans MS', cursive">Comic Sans</option>
+              </select>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label>Размер заголовка: <b id="startTitleSizeVal">36</b> px</label>
+                <input type="range" id="startTitleSize" min="20" max="64" value="36" style="width:100%;" oninput="document.getElementById('startTitleSizeVal').textContent=this.value; updateState(true, 'start');">
+              </div>
+              <div class="field">
+                <label>Размер описания: <b id="startDescSizeVal">17</b> px</label>
+                <input type="range" id="startDescSize" min="12" max="32" value="17" style="width:100%;" oninput="document.getElementById('startDescSizeVal').textContent=this.value; updateState(true, 'start');">
+              </div>
+            </div>
+            <div class="row-4">
+              <div class="field">
+                <label>Фон</label>
+                <div class="color-wrap"><input type="color" id="startBgColor" oninput="updateState(true, 'start')"></div>
+              </div>
+              <div class="field">
+                <label>Заголовок</label>
+                <div class="color-wrap"><input type="color" id="startTitleColor" oninput="updateState(true, 'start')"></div>
+              </div>
+              <div class="field">
+                <label>Текст</label>
+                <div class="color-wrap"><input type="color" id="startTextColor" oninput="updateState(true, 'start')"></div>
+              </div>
+              <div class="field">
+                <label>Кнопка</label>
+                <div class="color-wrap"><input type="color" id="startBtnColor" oninput="updateState(true, 'start')"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🖼 Фон и картинка старта</h3>
+            <div class="field">
+              <label>Фоновое изображение на весь экран старта</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input type="file" id="startBgImgUpload" accept="image/*" style="display:none" onchange="uploadSingleImage(event, 'startBgImage', false, 'start')">
+                <button class="btn btn-primary btn-sm" onclick="document.getElementById('startBgImgUpload').click()">🌄 Загрузить фон</button>
+                <button class="btn btn-white btn-sm" onclick="clearField('startBgImage', 'start')">✖ Убрать</button>
+                <span class="hint" id="startBgStatus">Цветной фон</span>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Логотип / иллюстрация внутри карточки</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input type="file" id="startImgUpload" accept="image/*" style="display:none" onchange="uploadSingleImage(event, 'startImage', true, 'start')">
+                <button class="btn btn-info btn-sm" onclick="document.getElementById('startImgUpload').click()">🖼 Загрузить картинку</button>
+                <button class="btn btn-purple btn-sm" title="Убрать белый фон" onclick="cleanSingleImgBg('startImage', 'start')">🪄</button>
+                <button class="btn btn-white btn-sm" onclick="clearField('startImage', 'start')">✖ Убрать</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- END SCREEN EDITOR -->
+        <div id="screenEd-end" class="screen-editor-box">
+          <div class="card">
+            <h3>📝 Тексты финальной страницы (фидбек)</h3>
+            <div class="field">
+              <label>Заголовок финала</label>
+              <input type="text" id="endTitle" oninput="updateState(true, 'end')">
+            </div>
+            <div class="field">
+              <label>Похвала / сообщение фидбека</label>
+              <textarea id="endDesc" rows="3" oninput="updateState(true, 'end')"></textarea>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Текст кнопки «Играть снова»</label>
+              <input type="text" id="endBtnText" oninput="updateState(true, 'end')">
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🎨 Шрифт, размеры и цвета финала</h3>
+            <div class="field">
+              <label>Шрифт финальной страницы</label>
+              <select id="endFont" onchange="updateState(true, 'end')">
+                <option value="">Как основной шрифт игры</option>
+                <option value="'Fredoka', 'Nunito', sans-serif">Fredoka (мультяшный)</option>
+                <option value="'Nunito', sans-serif">Nunito (мягкий)</option>
+                <option value="'Comfortaa', sans-serif">Comfortaa (округлый)</option>
+                <option value="'Rubik', sans-serif">Rubik (современный)</option>
+                <option value="'Montserrat', sans-serif">Montserrat (строгий)</option>
+                <option value="'Comic Sans MS', cursive">Comic Sans</option>
+              </select>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label>Размер заголовка: <b id="endTitleSizeVal">36</b> px</label>
+                <input type="range" id="endTitleSize" min="20" max="64" value="36" style="width:100%;" oninput="document.getElementById('endTitleSizeVal').textContent=this.value; updateState(true, 'end');">
+              </div>
+              <div class="field">
+                <label>Размер текста: <b id="endDescSizeVal">17</b> px</label>
+                <input type="range" id="endDescSize" min="12" max="32" value="17" style="width:100%;" oninput="document.getElementById('endDescSizeVal').textContent=this.value; updateState(true, 'end');">
+              </div>
+            </div>
+            <div class="row-4">
+              <div class="field">
+                <label>Фон</label>
+                <div class="color-wrap"><input type="color" id="endBgColor" oninput="updateState(true, 'end')"></div>
+              </div>
+              <div class="field">
+                <label>Заголовок</label>
+                <div class="color-wrap"><input type="color" id="endTitleColor" oninput="updateState(true, 'end')"></div>
+              </div>
+              <div class="field">
+                <label>Текст</label>
+                <div class="color-wrap"><input type="color" id="endTextColor" oninput="updateState(true, 'end')"></div>
+              </div>
+              <div class="field">
+                <label>Кнопка</label>
+                <div class="color-wrap"><input type="color" id="endBtnColor" oninput="updateState(true, 'end')"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🖼 Фон и награда финала</h3>
+            <div class="field">
+              <label>Фоновое изображение на весь экран финала</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input type="file" id="endBgImgUpload" accept="image/*" style="display:none" onchange="uploadSingleImage(event, 'endBgImage', false, 'end')">
+                <button class="btn btn-success btn-sm" onclick="document.getElementById('endBgImgUpload').click()">🌄 Загрузить фон</button>
+                <button class="btn btn-white btn-sm" onclick="clearField('endBgImage', 'end')">✖ Убрать</button>
+                <span class="hint" id="endBgStatus">Цветной фон</span>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label>Картинка / медаль внутри карточки</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input type="file" id="endImgUpload" accept="image/*" style="display:none" onchange="uploadSingleImage(event, 'endImage', true, 'end')">
+                <button class="btn btn-info btn-sm" onclick="document.getElementById('endImgUpload').click()">🏅 Загрузить награду</button>
+                <button class="btn btn-purple btn-sm" title="Убрать белый фон" onclick="cleanSingleImgBg('endImage', 'end')">🪄</button>
+                <button class="btn btn-white btn-sm" onclick="clearField('endImage', 'end')">✖ Убрать</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: TEMPLATES & GITHUB -->
+      <div id="tab-templates" class="tab-panel">
+        <div class="card">
+          <h3>🐙 Сжатие и публикация на GitHub (&le;25 МБ)</h3>
+          <div class="hint" style="margin-bottom:10px;">
+            При экспорте редактор автоматически удаляет дубликаты картинок, минифицирует код и сжимает ассеты в WebP, чтобы файл гарантированно поместился в лимит загрузки GitHub через браузер (25 МБ).
+          </div>
+          <div class="row-2" style="margin-bottom:8px;">
+            <button class="btn btn-primary btn-sm" onclick="openOptimizerModal()">🗜 Оптимизатор веса</button>
+            <button class="btn btn-dark btn-sm" onclick="downloadGameHTML(true)">⬇ Скачать index.html</button>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Уровень сжатия при экспорте</label>
+            <select id="compressPreset" onchange="updateState(false)">
+              <option value="balanced">Сбалансированный (WebP 80%, макс. качество)</option>
+              <option value="compact">Компактный (WebP 68%, для больших наборов GIF)</option>
+              <option value="ultra">Максимальное сжатие (WebP 55%, минимум веса)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>📋 Шаблоны игр (дизайн + герои + еда + магазин)</h3>
+          <div class="hint" style="margin-bottom:10px;">
+            Сохраните текущее оформление, героев, еду и настройки как шаблон. Позже вы сможете применить его и просто вставить новые вопросы, не меняя дизайн!
+          </div>
+          <div class="row-2" style="margin-bottom:8px;">
+            <input type="text" id="templateNameInput" placeholder="Название шаблона (напр. Кафе А1)" style="padding:8px;border:2px solid #e9d8c8;border-radius:10px;font-weight:700;">
+            <button class="btn btn-primary" onclick="saveTemplateToStorage()">💾 Сохранить шаблон</button>
+          </div>
+          <div class="row-2" style="margin-bottom:12px;">
+            <button class="btn btn-accent btn-sm" onclick="exportTemplateJSON()">⬇ Скачать шаблон (.json)</button>
+            <button class="btn btn-white btn-sm" onclick="document.getElementById('importTplInput').click()">📂 Загрузить шаблон (.json)</button>
+            <input type="file" id="importTplInput" accept=".json" style="display:none" onchange="importTemplateJSON(event)">
+          </div>
+          <div id="templateList"></div>
+        </div>
+
+        <div class="card">
+          <h3>🧩 Настройки iframe для Genially</h3>
+          <div class="row-2">
+            <div class="field">
+              <label>Ширина iframe</label>
+              <input type="text" id="iframeW" value="100%" oninput="updateState(false)">
+            </div>
+            <div class="field">
+              <label>Высота iframe</label>
+              <input type="text" id="iframeH" value="650px" oninput="updateState(false)">
+            </div>
+          </div>
+          <button class="btn btn-purple" style="width:100%;" onclick="openGeniallyModal()">Сгенерировать код iframe для Genially</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: LIVE PREVIEW WITH 3 EDITING MODES -->
+  <section class="preview-pane">
+    <div class="preview-bar">
+      <div class="mode-switch" title="Переключение режима живого редактирования">
+        <button class="mode-btn m-start" id="pmBtn-start" onclick="setPreviewMode('start')">🚀 Старт</button>
+        <button class="mode-btn m-game active" id="pmBtn-game" onclick="setPreviewMode('game')">☕ Поле игры</button>
+        <button class="mode-btn m-end" id="pmBtn-end" onclick="setPreviewMode('end')">🏆 Финал</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-accent btn-sm" onclick="refreshPreview(true)">↻ Перезапустить</button>
+        <button class="btn btn-white btn-sm" onclick="toggleFullscreenPreview()">⛶ На весь экран</button>
+      </div>
+    </div>
+    <div class="preview-frame-wrap">
+      <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin allow-modals"></iframe>
+    </div>
+  </section>
+</main>
+
+<footer class="copyright-bar">
+  <span>© Да! Доступный Английский! — Только для личного педагогического использования. Перепродажа и передача третьим лицам запрещены.</span>
+  <span>CAFE HTML Editor v2.1 (GitHub &le;25MB Optimizer)</span>
+</footer>
+
+<!-- GENIALLY MODAL -->
+<div class="modal-bg" id="geniallyModal">
+  <div class="modal-box">
+    <h2>🧩 Код iframe для Genially</h2>
+    <p class="hint" style="margin-bottom:10px;">
+      Скопируйте этот код и вставьте в Genially через <b>Вставить → Другое (Insert → Others)</b>. Внутри уже встроена вся игра со сжатыми картинками.
+    </p>
+    <textarea id="geniallyCodeArea" readonly></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+      <button class="btn btn-success" onclick="copyGeniallyCode()">📋 Копировать код</button>
+      <button class="btn btn-white" onclick="document.getElementById('geniallyModal').classList.remove('open')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- GITHUB OPTIMIZER MODAL -->
+<div class="modal-bg" id="optimizerModal">
+  <div class="modal-box">
+    <h2>🗜 Оптимизация игры под GitHub (лимит 25 МБ)</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
+      <span>Текущий размер готового HTML: <b id="optCurSize" style="color:var(--primary-dark);">0 МБ</b></span>
+      <span>Лимит GitHub (браузер): <b>25 МБ</b></span>
+    </div>
+    <div class="size-bar-wrap"><div class="size-bar-fill" id="optBarFill" style="width:2%"></div></div>
+    <div class="hint" id="optStatusHint">Файл отлично подходит для загрузки на GitHub через браузер!</div>
+
+    <div class="asset-report-list" id="assetReportList"></div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+      <button class="btn btn-primary" id="btnRunOptBalanced" onclick="runFullOptimization('balanced')">🗜 Сжать оптимально (WebP)</button>
+      <button class="btn btn-accent" id="btnRunOptUltra" onclick="runFullOptimization('ultra')">🔥 Максимальное сжатие</button>
+      <button class="btn btn-dark" onclick="downloadGameHTML(true)">🐙 Скачать index.html</button>
+      <button class="btn btn-white" style="margin-left:auto;" onclick="document.getElementById('optimizerModal').classList.remove('open')">Закрыть</button>
+    </div>
+
+    <div class="gh-steps">
+      <b>Как загрузить игру на GitHub Pages через браузер за 1 минуту:</b><br>
+      1. Нажмите <b>«🐙 Скачать index.html»</b> — редактор сам сожмёт игру до &le;24 МБ и сохранит файл с нужным именем.<br>
+      2. Создайте публичный репозиторий на <b>github.com</b> → нажмите <b>Add file → Upload files</b> → перетащите <b>index.html</b> → <b>Commit changes</b>.<br>
+      3. Откройте <b>Settings → Pages → Branch: main → Save</b>. Через 1 минуту игра будет доступна по вашей ссылке GitHub Pages!
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== КОНСТАНТЫ ОПТИМИЗАЦИИ И ПОДДЕРЖКА WEBP =====
+const GITHUB_LIMIT_BYTES = 25 * 1024 * 1024;
+const GITHUB_SAFE_BYTES = 24.2 * 1024 * 1024;
+const TPL_STORAGE_KEY = 'cafe_editor_tpl_v2_' + (location.pathname || 'local').replace(/[^a-z0-9]/gi, '_');
+
+const SUPPORTS_WEBP = (function() {
+  try {
+    const c = document.createElement('canvas');
+    c.width = 2; c.height = 2;
+    return c.toDataURL('image/webp').indexOf('data:image/webp') === 0;
+  } catch (e) { return false; }
+})();
+
+const COMPRESS_PROFILES = {
+  balanced: { bgMax: 1280, bgQ: 0.80, spriteMax: 380, spriteQ: 0.82, gifFrames: 16, gifDim: 220, gifQ: 0.78 },
+  compact:  { bgMax: 1024, bgQ: 0.68, spriteMax: 280, spriteQ: 0.72, gifFrames: 12, gifDim: 180, gifQ: 0.68 },
+  ultra:    { bgMax: 840,  bgQ: 0.56, spriteMax: 210, spriteQ: 0.60, gifFrames: 9,  gifDim: 150, gifQ: 0.58 }
+};
+
+function edToast(msg) {
+  const el = document.getElementById('edToast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(edToast._t);
+  edToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function dataUrlByteSize(str) {
+  if (!str) return 0;
+  return str.length; // Base64 ASCII = 1 byte per char
+}
+
+function fmtSize(bytes) {
+  if (bytes < 1024) return bytes + ' Б';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' КБ';
+  return (bytes / (1024 * 1024)).toFixed(2) + ' МБ';
+}
+
+// ===== ВСТРОЕННЫЕ SVG-АССЕТЫ ПО УМОЛЧАНИЮ =====
+function svgToUri(svg) {
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+}
+
+const DEFAULT_COIN_SVG = svgToUri(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="28" fill="#ffb703" stroke="#e07a00" stroke-width="5"/>
+  <circle cx="32" cy="32" r="20" fill="#ffd166" stroke="#f4a261" stroke-width="2"/>
+  <text x="32" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="28" fill="#b45309">$</text>
+</svg>`);
+
+function makeHeroSvg(bg, emoji) {
+  return svgToUri(`
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+    <rect x="10" y="14" width="100" height="96" rx="28" fill="${bg}" stroke="#ffffff" stroke-width="6"/>
+    <ellipse cx="60" cy="108" rx="34" ry="7" fill="rgba(0,0,0,0.14)"/>
+    <text x="60" y="78" text-anchor="middle" font-size="56">${emoji}</text>
+  </svg>`);
+}
+
+function makeFoodSvg(bg, emoji) {
+  return svgToUri(`
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="44" fill="${bg}" stroke="#ffffff" stroke-width="5"/>
+    <text x="50" y="67" text-anchor="middle" font-size="48">${emoji}</text>
+  </svg>`);
+}
+
+function getDefaultHeroes() {
+  return [
+    { id: 'h1', name: 'Кот-гурман', img: makeHeroSvg('#ffcad4', '🐱') },
+    { id: 'h2', name: 'Лисичка', img: makeHeroSvg('#ffd6a5', '🦊') },
+    { id: 'h3', name: 'Панда', img: makeHeroSvg('#caffbf', '🐼') },
+    { id: 'h4', name: 'Медвежонок', img: makeHeroSvg('#a0c4ff', '🐻') },
+    { id: 'h5', name: 'Зайка', img: makeHeroSvg('#bdb2ff', '🐰') }
+  ];
+}
+
+function getDefaultFoods() {
+  return [
+    { id: 'f1', name: 'Тост', img: makeFoodSvg('#fef3c7', '🍞'), cost: 0, reward: 15, unlocked: true },
+    { id: 'f2', name: 'Кекс', img: makeFoodSvg('#fce7f3', '🧁'), cost: 80, reward: 30, unlocked: false },
+    { id: 'f3', name: 'Бургер', img: makeFoodSvg('#ffedd5', '🍔'), cost: 180, reward: 55, unlocked: false },
+    { id: 'f4', name: 'Пицца', img: makeFoodSvg('#fee2e2', '🍕'), cost: 350, reward: 95, unlocked: false },
+    { id: 'f5', name: 'Торт', img: makeFoodSvg('#ede9fe', '🎂'), cost: 600, reward: 150, unlocked: false }
+  ];
+}
+
+function getDefaultQuestions() {
+  return [
+    { q: 'I ___ a student.', a: 'am', d: ['is', 'are', 'be'] },
+    { q: 'She ___ to school every day.', a: 'goes', d: ['go', 'going', 'went'] },
+    { q: 'They ___ playing football now.', a: 'are', d: ['is', 'am', 'was'] },
+    { q: 'Yesterday we ___ a great movie.', a: 'watched', d: ['watch', 'watching', 'watches'] },
+    { q: 'There ___ two apples on the table.', a: 'are', d: ['is', 'am', 'be'] },
+    { q: 'Can you ___ English?', a: 'speak', d: ['speaks', 'speaking', 'spoke'] }
+  ];
+}
+
+// ===== УМНОЕ УДАЛЕНИЕ БЕЛОГО ФОНА (FLOOD-FILL ОТ КРАЁВ) + СЖАТИЕ WEBP =====
+function floodFillWhiteOnRegion(ctx, rx, ry, w, h, tolerance) {
+  const imgData = ctx.getImageData(rx, ry, w, h);
+  const data = imgData.data;
+  const tol = Number(tolerance) || 38;
+  const total = w * h;
+  const visited = new Uint8Array(total);
+  const bgMask = new Uint8Array(total);
+
+  const corners = [0, w - 1, (h - 1) * w, total - 1];
+  let refR = 255, refG = 255, refB = 255;
+  for (const cIdx of corners) {
+    const p = cIdx * 4;
+    if (data[p + 3] > 200 && data[p] > 200 && data[p + 1] > 200 && data[p + 2] > 200) {
+      refR = data[p]; refG = data[p + 1]; refB = data[p + 2];
+      break;
+    }
+  }
+
+  const isBgColor = (p, limit) => {
+    if (data[p + 3] < 20) return true;
+    const dr = Math.abs(data[p] - refR);
+    const dg = Math.abs(data[p + 1] - refG);
+    const db = Math.abs(data[p + 2] - refB);
+    const maxDiff = Math.max(dr, dg, db);
+    const lum = (data[p] + data[p + 1] + data[p + 2]) / 3;
+    return maxDiff <= limit && lum >= (255 - limit * 1.4);
+  };
+
+  const queue = new Int32Array(total);
+  let head = 0, tail = 0;
+
+  const tryPush = idx => {
+    if (visited[idx]) return;
+    const p = idx * 4;
+    if (isBgColor(p, tol)) {
+      visited[idx] = 1;
+      bgMask[idx] = 1;
+      queue[tail++] = idx;
+    }
+  };
+
+  for (let x = 0; x < w; x++) { tryPush(x); tryPush((h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { tryPush(y * w); tryPush(y * w + (w - 1)); }
+
+  while (head < tail) {
+    const idx = queue[head++];
+    const x = idx % w;
+    const y = (idx - x) / w;
+    if (x > 0) tryPush(idx - 1);
+    if (x < w - 1) tryPush(idx + 1);
+    if (y > 0) tryPush(idx - w);
+    if (y < h - 1) tryPush(idx + w);
+  }
+
+  const softLimit = tol * 1.7;
+  for (let i = 0; i < total; i++) {
+    const p = i * 4;
+    if (bgMask[i]) {
+      data[p + 3] = 0;
+    } else {
+      const x = i % w;
+      const y = (i - x) / w;
+      const touchesBg =
+        (x > 0 && bgMask[i - 1]) ||
+        (x < w - 1 && bgMask[i + 1]) ||
+        (y > 0 && bgMask[i - w]) ||
+        (y < h - 1 && bgMask[i + w]);
+      if (touchesBg && isBgColor(p, softLimit)) {
+        const dr = Math.abs(data[p] - refR);
+        const dg = Math.abs(data[p + 1] - refG);
+        const db = Math.abs(data[p + 2] - refB);
+        const dist = Math.max(dr, dg, db);
+        const factor = Math.max(0, Math.min(1, (dist - tol * 0.6) / (softLimit - tol * 0.6 + 1)));
+        data[p + 3] = Math.round(data[p + 3] * factor);
+      }
+    }
+  }
+  ctx.putImageData(imgData, rx, ry);
+}
+
+function encodeCanvas(canvas, preserveAlpha, quality) {
+  const q = quality || 0.80;
+  if (SUPPORTS_WEBP) {
+    return canvas.toDataURL('image/webp', q);
+  }
+  return preserveAlpha ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', q);
+}
+
+function removeWhiteBackground(dataUrl, tolerance, spriteMeta) {
+  return new Promise(resolve => {
+    if (!dataUrl || dataUrl.indexOf('data:image/gif') === 0 || dataUrl.indexOf('data:image/svg') === 0) {
+      resolve(dataUrl);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (!w || !h) { resolve(dataUrl); return; }
+
+      if (!spriteMeta) {
+        const prof = COMPRESS_PROFILES[state.compressPreset] || COMPRESS_PROFILES.balanced;
+        const maxDim = state.optAutoCompress ? prof.spriteMax : 480;
+        if (w > maxDim || h > maxDim) {
+          const scale = maxDim / Math.max(w, h);
+          w = Math.round(w * scale);
+          h = Math.round(h * scale);
+        }
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, w, h);
+
+      if (spriteMeta && spriteMeta.cols && spriteMeta.rows) {
+        const cw = Math.floor(w / spriteMeta.cols);
+        const ch = Math.floor(h / spriteMeta.rows);
+        for (let f = 0; f < spriteMeta.frames; f++) {
+          const cx = (f % spriteMeta.cols) * cw;
+          const cy = Math.floor(f / spriteMeta.cols) * ch;
+          floodFillWhiteOnRegion(ctx, cx, cy, cw, ch, tolerance);
+        }
+      } else {
+        floodFillWhiteOnRegion(ctx, 0, 0, w, h, tolerance);
+      }
+
+      const prof = COMPRESS_PROFILES[state.compressPreset] || COMPRESS_PROFILES.balanced;
+      resolve(encodeCanvas(canvas, true, prof.spriteQ));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+function compressStaticImage(dataUrl, maxDim, quality, preserveAlpha) {
+  return new Promise(resolve => {
+    if (!dataUrl || dataUrl.indexOf('data:image/svg') === 0 || dataUrl.indexOf('data:image/gif') === 0) {
+      resolve(dataUrl);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (!w || !h) { resolve(dataUrl); return; }
+      const resized = (w > maxDim || h > maxDim);
+      if (resized) {
+        const sc = maxDim / Math.max(w, h);
+        w = Math.max(1, Math.round(w * sc));
+        h = Math.max(1, Math.round(h * sc));
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const out = encodeCanvas(canvas, preserveAlpha, quality);
+      // Сохраняем результат, если он уменьшился или была изменена размерность
+      resolve((out.length < dataUrl.length || resized) ? out : dataUrl);
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+// Сжатие анимированного GIF в компактный WebP-спрайт (работает в Chrome / Edge через ImageDecoder)
+async function compressGifToSprite(dataUrl, prof) {
+  if (!dataUrl || dataUrl.indexOf('data:image/gif') !== 0 || typeof ImageDecoder === 'undefined') {
+    return { img: dataUrl, sprite: null, converted: false };
+  }
+  try {
+    const resp = await fetch(dataUrl);
+    const buf = await resp.arrayBuffer();
+    const decoder = new ImageDecoder({ data: buf, type: 'image/gif' });
+    await decoder.tracks.ready;
+    const totalFrames = decoder.tracks.selectedTrack ? decoder.tracks.selectedTrack.frameCount : 1;
+
+    if (totalFrames <= 1) {
+      const dec = await decoder.decode({ frameIndex: 0 });
+      const bmp = dec.image;
+      const cell = Math.min(prof.spriteMax, Math.max(bmp.displayWidth, bmp.displayHeight));
+      const c = document.createElement('canvas');
+      c.width = cell; c.height = cell;
+      const ctx = c.getContext('2d');
+      const sc = Math.min(cell / bmp.displayWidth, cell / bmp.displayHeight);
+      const dw = bmp.displayWidth * sc, dh = bmp.displayHeight * sc;
+      ctx.drawImage(bmp, (cell - dw) / 2, cell - dh, dw, dh);
+      bmp.close();
+      decoder.close();
+      const out = encodeCanvas(c, true, prof.spriteQ);
+      return { img: out.length < dataUrl.length ? out : dataUrl, sprite: null, converted: out.length < dataUrl.length };
+    }
+
+    const maxF = Math.min(totalFrames, prof.gifFrames || 14);
+    const cols = Math.ceil(Math.sqrt(maxF));
+    const rows = Math.ceil(maxF / cols);
+    const first = await decoder.decode({ frameIndex: 0 });
+    const srcW = first.image.displayWidth;
+    const srcH = first.image.displayHeight;
+    const cell = Math.min(prof.gifDim || 200, Math.max(srcW, srcH));
+    first.image.close();
+
+    const canvas = document.createElement('canvas');
+    canvas.width = cols * cell;
+    canvas.height = rows * cell;
+    const ctx = canvas.getContext('2d');
+
+    let totalDurUs = 0;
+    for (let i = 0; i < maxF; i++) {
+      const srcIdx = Math.min(totalFrames - 1, Math.floor((i * totalFrames) / maxF));
+      const res = await decoder.decode({ frameIndex: srcIdx });
+      const frame = res.image;
+      totalDurUs += (frame.duration || 100000);
+      const sc = Math.min(cell / frame.displayWidth, cell / frame.displayHeight);
+      const dw = frame.displayWidth * sc;
+      const dh = frame.displayHeight * sc;
+      const cx = (i % cols) * cell;
+      const cy = Math.floor(i / cols) * cell;
+      ctx.drawImage(frame, cx + (cell - dw) / 2, cy + (cell - dh), dw, dh);
+      frame.close();
+    }
+    decoder.close();
+
+    const avgSec = (totalDurUs / maxF) / 1000000;
+    const scaleFactor = maxF / totalFrames;
+    const fps = Math.max(4, Math.min(16, Math.round((1 / (avgSec || 0.1)) * scaleFactor)));
+    const out = encodeCanvas(canvas, true, prof.gifQ || 0.75);
+
+    if (out.length < dataUrl.length * 0.92) {
+      return {
+        img: out,
+        sprite: { cols: cols, rows: rows, frames: maxF, cell: cell, fps: fps },
+        converted: true
+      };
+    }
+    return { img: dataUrl, sprite: null, converted: false };
+  } catch (err) {
+    return { img: dataUrl, sprite: null, converted: false };
+  }
+}
+
+// Пересжатие уже созданного WebP-спрайта при более жёстком профиле
+function recompressSpriteSheet(dataUrl, spriteMeta, prof) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const targetCell = Math.min(spriteMeta.cell || 220, prof.gifDim || 180);
+      const canvas = document.createElement('canvas');
+      canvas.width = spriteMeta.cols * targetCell;
+      canvas.height = spriteMeta.rows * targetCell;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const out = encodeCanvas(canvas, true, prof.gifQ || 0.65);
+      if (out.length < dataUrl.length) {
+        resolve({ img: out, sprite: Object.assign({}, spriteMeta, { cell: targetCell }) });
+      } else {
+        resolve({ img: dataUrl, sprite: spriteMeta });
+      }
+    };
+    img.onerror = () => resolve({ img: dataUrl, sprite: spriteMeta });
+    img.src = dataUrl;
+  });
+}
+
+// Сжатие тяжёлых WAV файлов (моно 16 кГц 8-бит WAV -> экономия до 10x)
+async function compressWavAudioIfHuge(file, dataUrl) {
+  if (!file || !/wav/i.test(file.type || file.name) || file.size < 1.2 * 1024 * 1024) {
+    return dataUrl;
+  }
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!AC || !OAC) return dataUrl;
+    const arrBuf = await file.arrayBuffer();
+    const tmpCtx = new AC();
+    const decoded = await tmpCtx.decodeAudioData(arrBuf.slice(0));
+    tmpCtx.close?.();
+
+    const targetRate = 16000;
+    const maxSec = Math.min(decoded.duration, 90);
+    const targetLen = Math.floor(maxSec * targetRate);
+    const offCtx = new OAC(1, targetLen, targetRate);
+    const src = offCtx.createBufferSource();
+    src.buffer = decoded;
+    src.connect(offCtx.destination);
+    src.start(0);
+    const rendered = await offCtx.startRendering();
+    const samples = rendered.getChannelData(0);
+
+    // Кодируем 8-bit unsigned PCM WAV
+    const wavBuf = new ArrayBuffer(44 + samples.length);
+    const view = new DataView(wavBuf);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + samples.length, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, targetRate, true);
+    view.setUint32(28, targetRate, true);
+    view.setUint16(32, 1, true);
+    view.setUint16(34, 8, true);
+    writeStr(36, 'data');
+    view.setUint32(40, samples.length, true);
+    for (let i = 0; i < samples.length; i++) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setUint8(44 + i, Math.round((s + 1) * 127.5));
+    }
+
+    const blob = new Blob([wavBuf], { type: 'audio/wav' });
+    return await new Promise(res => {
+      const r = new FileReader();
+      r.onload = () => res(r.result.length < dataUrl.length ? r.result : dataUrl);
+      r.readAsDataURL(blob);
+    });
+  } catch (e) {
+    return dataUrl;
+  }
+}
+
+// ===== ПОДСЧЁТ РАЗМЕРА И ОПТИМИЗАТОР ПОД GITHUB (<= 25 МБ) =====
+function getAssetsReport(cfg) {
+  const items = [];
+  const seen = new Set();
+  const addItem = (label, val, kind, ref) => {
+    if (!val || val.indexOf('data:') !== 0) return;
+    const dup = seen.has(val);
+    seen.add(val);
+    items.push({ label, bytes: dup ? 0 : dataUrlByteSize(val), rawBytes: dataUrlByteSize(val), dup, kind, ref, isGif: val.indexOf('data:image/gif') === 0 });
+  };
+  addItem('🖼 Фон кафе', cfg.bgImage, 'bg', 'bgImage');
+  addItem('🌄 Фон старта', cfg.startBgImage, 'bg', 'startBgImage');
+  addItem('🌄 Фон финала', cfg.endBgImage, 'bg', 'endBgImage');
+  addItem('🖼 Картинка старта', cfg.startImage, 'sprite', 'startImage');
+  addItem('🏅 Картинка финала', cfg.endImage, 'sprite', 'endImage');
+  addItem('🪙 Иконка монеты', cfg.coinImg, 'sprite', 'coinImg');
+  addItem('🎵 Фоновая музыка', cfg.bgMusic, 'audio', 'bgMusic');
+  (cfg.heroes || []).forEach((h, i) => addItem('🧑‍🍳 Герой: ' + (h.name || ('#' + (i + 1))), h.img, h.sprite ? 'heroesprite' : 'hero', i));
+  (cfg.foods || []).forEach((f, i) => addItem('🍔 Блюдо: ' + (f.name || ('#' + (i + 1))), f.img, 'food', i));
+  items.sort((a, b) => b.bytes - a.bytes);
+  return items;
+}
+
+function estimateExportBytes(cfg) {
+  const report = getAssetsReport(cfg);
+  const assetsTotal = report.reduce((s, x) => s + x.bytes, 0);
+  const baseEngineBytes = 28000; // Минифицированный HTML+CSS+JS движок + вопросы
+  return assetsTotal + baseEngineBytes;
+}
+
+function updateGitHubSizeMeter() {
+  const bytes = estimateExportBytes(state);
+  const mb = (bytes / (1024 * 1024)).toFixed(2);
+  const meter = document.getElementById('ghSizeMeter');
+  const txt = document.getElementById('ghSizeText');
+  if (!meter || !txt) return;
+  txt.textContent = '📦 ' + mb + ' / 25 МБ';
+  meter.classList.remove('warn', 'over');
+  if (bytes > GITHUB_SAFE_BYTES) meter.classList.add('over');
+  else if (bytes > 18 * 1024 * 1024) meter.classList.add('warn');
+}
+
+function openOptimizerModal() {
+  renderOptimizerReport();
+  document.getElementById('optimizerModal').classList.add('open');
+}
+
+function renderOptimizerReport() {
+  const bytes = estimateExportBytes(state);
+  const pct = Math.min(100, (bytes / GITHUB_LIMIT_BYTES) * 100);
+  document.getElementById('optCurSize').textContent = fmtSize(bytes);
+  const fill = document.getElementById('optBarFill');
+  fill.style.width = Math.max(2, pct) + '%';
+  fill.style.background = bytes > GITHUB_SAFE_BYTES ? '#e63946' : (bytes > 18 * 1024 * 1024 ? '#ffb703' : '#2ec4b6');
+
+  const hint = document.getElementById('optStatusHint');
+  if (bytes > GITHUB_SAFE_BYTES) {
+    hint.innerHTML = '<b style="color:#e63946;">⚠ Превышен лимит GitHub (25 МБ)!</b> Нажмите «Сжать оптимально» или «Максимальное сжатие» ниже, либо удалите самые тяжёлые файлы из списка.';
+  } else {
+    hint.innerHTML = '<b style="color:#1b7f79;">✅ Готово для GitHub!</b> Файл помещается в лимит загрузки через браузер (осталось ' + fmtSize(GITHUB_LIMIT_BYTES - bytes) + ').';
+  }
+
+  const list = document.getElementById('assetReportList');
+  const items = getAssetsReport(state).filter(x => x.rawBytes > 4000);
+  if (!items.length) {
+    list.innerHTML = '<div class="hint" style="padding:8px;text-align:center;">Загружены только лёгкие встроенные ассеты (менее 0.1 МБ).</div>';
+    return;
+  }
+  list.innerHTML = '';
+  items.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'asset-report-row';
+    const gifNote = item.isGif ? ' <span class="badge" style="background:#fef3c7;color:#92400e;">GIF</span>' : '';
+    const dupNote = item.dup ? ' <span class="badge">дубль (0 Б)</span>' : '';
+    let actionHtml = '';
+    if (item.kind === 'audio') {
+      actionHtml = '<button class="btn btn-danger btn-sm" onclick="clearField(\'bgMusic\');renderOptimizerReport();">Удалить</button>';
+    } else if (item.kind === 'hero' && item.isGif) {
+      actionHtml = '<button class="btn btn-purple btn-sm" onclick="convertSingleGifHero(' + item.ref + ')">В WebP-спрайт</button>';
+    }
+    row.innerHTML = '<span><b>' + escapeHtml(item.label) + '</b>' + gifNote + dupNote + '</span>' +
+      '<span style="display:flex;align-items:center;gap:8px;"><b>' + fmtSize(item.bytes) + '</b>' + actionHtml + '</span>';
+    list.appendChild(row);
+  });
+}
+
+async function convertSingleGifHero(idx) {
+  const h = state.heroes[idx];
+  if (!h) return;
+  const prof = COMPRESS_PROFILES[state.compressPreset] || COMPRESS_PROFILES.balanced;
+  edToast('Сжимаю GIF «' + h.name + '»...');
+  const res = await compressGifToSprite(h.img, prof);
+  if (res.converted) {
+    h.img = res.img;
+    h.sprite = res.sprite;
+    renderHeroGrid();
+    updateGitHubSizeMeter();
+    renderOptimizerReport();
+    refreshPreview(true);
+    edToast('GIF успешно сжат в WebP-спрайт!');
+  } else {
+    edToast('Браузер не поддерживает декодирование GIF или файл уже минимален.');
+  }
+}
+
+async function optimizeConfigObj(cfg, profileName) {
+  const prof = COMPRESS_PROFILES[profileName] || COMPRESS_PROFILES.balanced;
+
+  // Фоны
+  for (const k of ['bgImage', 'startBgImage', 'endBgImage']) {
+    if (cfg[k]) cfg[k] = await compressStaticImage(cfg[k], prof.bgMax, prof.bgQ, false);
+  }
+  // Картинки старта/финала/монеты
+  for (const k of ['startImage', 'endImage', 'coinImg']) {
+    if (cfg[k]) cfg[k] = await compressStaticImage(cfg[k], prof.spriteMax, prof.spriteQ, true);
+  }
+  // Блюда
+  for (let i = 0; i < (cfg.foods || []).length; i++) {
+    const f = cfg.foods[i];
+    if (f.img) f.img = await compressStaticImage(f.img, Math.min(260, prof.spriteMax), prof.spriteQ, true);
+  }
+  // Герои (включая GIF -> WebP-спрайт)
+  for (let i = 0; i < (cfg.heroes || []).length; i++) {
+    const h = cfg.heroes[i];
+    if (!h.img) continue;
+    if (h.img.indexOf('data:image/gif') === 0) {
+      const res = await compressGifToSprite(h.img, prof);
+      if (res.converted) {
+        h.img = res.img;
+        h.sprite = res.sprite;
+      }
+    } else if (h.sprite) {
+      const res = await recompressSpriteSheet(h.img, h.sprite, prof);
+      h.img = res.img;
+      h.sprite = res.sprite;
+    } else {
+      h.img = await compressStaticImage(h.img, prof.spriteMax, prof.spriteQ, true);
+    }
+  }
+  return cfg;
+}
+
+async function runFullOptimization(profileName) {
+  const before = estimateExportBytes(state);
+  edToast('⏳ Сжимаю ассеты (' + profileName + ')...');
+  await optimizeConfigObj(state, profileName);
+  const after = estimateExportBytes(state);
+  populateForm();
+  updateGitHubSizeMeter();
+  renderOptimizerReport();
+  refreshPreview(true);
+  edToast('✅ Готово: ' + fmtSize(before) + ' → ' + fmtSize(after));
+}
+
+// ===== СЛОВАРЬ ПЕРЕВОДОВ ИНТЕРФЕЙСА ГОТОВОЙ ИГРЫ (6 ЯЗЫКОВ) =====
+const GAME_I18N = {
+  ru: {
+    shopBtn: '🛒 Магазин', finishBtn: '🏁 Финал',
+    quizBtn: '📝 Ответить на вопрос (+монеты и еда)',
+    freezeBtn: '❄ Заморозка', doubleBtn: '⚡ 2x Монеты',
+    quizTitle: '❓ Ответьте верно, чтобы получить монеты и еду',
+    quizRetry: '🔁 Повторение ошибок',
+    shopTitle: '🛒 Магазин кафе', shopFood: '🍔 Продукты и улучшения', shopBoost: '⚡ Бонусы',
+    profit: 'Доход', stock: 'Запас', lvl: 'Ур.', unlock: 'Открыть', buy: 'Купить',
+    owned: 'есть', pcs: 'шт',
+    b5050: '✂ 50/50', b5050Desc: 'Убирает неверные ответы',
+    bFreeze: '❄ Заморозка', bFreezeDesc: 'Пауза таймера 15 сек',
+    bShield: '🛡 Щит', bShieldOn: '🛡 Щит активен!', bShieldDesc: 'Защита от ошибки',
+    bDouble: '⚡ 2x Монеты', bDoubleDesc: 'Двойные монеты 30 сек',
+    stScore: 'Баллы', stServed: 'Накормлено гостей', stAcc: 'Точность ответов',
+    retryBtn: '🔁 Повторить ошибки',
+    tLeft: 'не дождался заказа!', tPickDish: 'Выберите блюдо, которое просит гость!',
+    tOutOfStock: 'Еда закончилась! Ответьте на вопрос, чтобы приготовить новую порцию.',
+    tHappy: 'доволен!', tNoQ: 'Нет загруженных вопросов!',
+    tFreezeOn: '❄ Таймер и терпение заморожены на 15 сек!',
+    tDoubleOn: '⚡ Двойные монеты на 30 секунд!',
+    tCorrect: '✅ Верно!', tPlusFood: 'и +1 ко всем блюдам',
+    tShieldSaved: '🛡 Щит спас вас от потери жизни и страйка!',
+    tWrong: '❌ Ошибка! Попробуйте следующий вопрос.',
+    defStartTitle: 'Весёлое Кафе',
+    defStartDesc: 'Отвечай на вопросы, готовь еду, корми гостей и открывай новые блюда в магазине!',
+    defStartBtn: 'Открыть кафе!',
+    defEndTitle: 'Смена завершена!',
+    defEndDesc: 'Отличная работа! Гости в восторге от твоего кафе!',
+    defEndBtn: 'Играть ещё раз', defCoin: 'Монеты'
+  },
+  en: {
+    shopBtn: '🛒 Shop', finishBtn: '🏁 Finish',
+    quizBtn: '📝 Answer a question (+coins & food)',
+    freezeBtn: '❄ Freeze', doubleBtn: '⚡ 2x Coins',
+    quizTitle: '❓ Answer correctly to earn coins & food',
+    quizRetry: '🔁 Retry mistakes',
+    shopTitle: '🛒 Cafe Shop', shopFood: '🍔 Food & Upgrades', shopBoost: '⚡ Boosters',
+    profit: 'Profit', stock: 'Stock', lvl: 'Lv.', unlock: 'Unlock', buy: 'Buy',
+    owned: 'owned', pcs: 'pcs',
+    b5050: '✂ 50/50', b5050Desc: 'Removes wrong options',
+    bFreeze: '❄ Freeze', bFreezeDesc: 'Pauses timer for 15s',
+    bShield: '🛡 Shield', bShieldOn: '🛡 Shield active!', bShieldDesc: 'Protects from a mistake',
+    bDouble: '⚡ 2x Coins', bDoubleDesc: 'Double coins for 30s',
+    stScore: 'Score', stServed: 'Guests served', stAcc: 'Accuracy',
+    retryBtn: '🔁 Retry mistakes',
+    tLeft: 'ran out of patience!', tPickDish: 'Pick the dish this guest ordered!',
+    tOutOfStock: 'Out of food! Answer a question to restock!',
+    tHappy: 'is happy!', tNoQ: 'No questions loaded!',
+    tFreezeOn: '❄ Timer & patience frozen for 15s!',
+    tDoubleOn: '⚡ Double coins active for 30s!',
+    tCorrect: '✅ Correct!', tPlusFood: 'and +1 to all dishes',
+    tShieldSaved: '🛡 Shield saved your life and streak!',
+    tWrong: '❌ Wrong! Try the next question.',
+    defStartTitle: 'Happy Cafe',
+    defStartDesc: 'Answer questions to cook food, serve your guests, and unlock new dishes in the shop!',
+    defStartBtn: 'Open Cafe!',
+    defEndTitle: 'Shift Complete!',
+    defEndDesc: 'Great job! The guests love your cafe!',
+    defEndBtn: 'Play Again', defCoin: 'Coins'
+  },
+  de: {
+    shopBtn: '🛒 Laden', finishBtn: '🏁 Beenden',
+    quizBtn: '📝 Frage beantworten (+Münzen & Essen)',
+    freezeBtn: '❄ Einfrieren', doubleBtn: '⚡ 2x Münzen',
+    quizTitle: '❓ Richtig antworten für Münzen & Essen',
+    quizRetry: '🔁 Fehler wiederholen',
+    shopTitle: '🛒 Café-Laden', shopFood: '🍔 Speisen & Upgrades', shopBoost: '⚡ Booster',
+    profit: 'Gewinn', stock: 'Vorrat', lvl: 'St.', unlock: 'Freischalten', buy: 'Kaufen',
+    owned: 'vorh.', pcs: 'Stk.',
+    b5050: '✂ 50/50', b5050Desc: 'Entfernt falsche Antworten',
+    bFreeze: '❄ Einfrieren', bFreezeDesc: 'Stoppt Timer für 15 Sek.',
+    bShield: '🛡 Schild', bShieldOn: '🛡 Schild aktiv!', bShieldDesc: 'Schützt vor einem Fehler',
+    bDouble: '⚡ 2x Münzen', bDoubleDesc: 'Doppelte Münzen für 30 Sek.',
+    stScore: 'Punkte', stServed: 'Bediente Gäste', stAcc: 'Genauigkeit',
+    retryBtn: '🔁 Fehler wiederholen',
+    tLeft: 'hat die Geduld verloren!', tPickDish: 'Wähle das gewünschte Gericht!',
+    tOutOfStock: 'Kein Vorrat! Beantworte eine Frage, um nachzukochen!',
+    tHappy: 'ist glücklich!', tNoQ: 'Keine Fragen geladen!',
+    tFreezeOn: '❄ Timer und Geduld für 15 Sek. eingefroren!',
+    tDoubleOn: '⚡ Doppelte Münzen für 30 Sek.!',
+    tCorrect: '✅ Richtig!', tPlusFood: 'und +1 für alle Gerichte',
+    tShieldSaved: '🛡 Der Schild hat dich gerettet!',
+    tWrong: '❌ Falsch! Versuch die nächste Frage.',
+    defStartTitle: 'Fröhliches Café',
+    defStartDesc: 'Beantworte Fragen, koche Essen, bediene deine Gäste und schalte neue Gerichte im Laden frei!',
+    defStartBtn: 'Café öffnen!',
+    defEndTitle: 'Schicht beendet!',
+    defEndDesc: 'Tolle Arbeit! Die Gäste lieben dein Café!',
+    defEndBtn: 'Nochmal spielen', defCoin: 'Münzen'
+  },
+  fr: {
+    shopBtn: '🛒 Boutique', finishBtn: '🏁 Terminer',
+    quizBtn: '📝 Répondre (+pièces et plats)',
+    freezeBtn: '❄ Gel', doubleBtn: '⚡ 2x Pièces',
+    quizTitle: '❓ Répondez bien pour gagner pièces et plats',
+    quizRetry: '🔁 Revoir les erreurs',
+    shopTitle: '🛒 Boutique du Café', shopFood: '🍔 Plats et Améliorations', shopBoost: '⚡ Bonus',
+    profit: 'Gain', stock: 'Stock', lvl: 'Niv.', unlock: 'Débloquer', buy: 'Acheter',
+    owned: 'dispo', pcs: 'pcs',
+    b5050: '✂ 50/50', b5050Desc: 'Supprime les mauvaises réponses',
+    bFreeze: '❄ Gel', bFreezeDesc: 'Pause du chrono 15 s',
+    bShield: '🛡 Bouclier', bShieldOn: '🛡 Bouclier actif !', bShieldDesc: 'Protège d’une erreur',
+    bDouble: '⚡ 2x Pièces', bDoubleDesc: 'Pièces doublées pendant 30 s',
+    stScore: 'Score', stServed: 'Clients servis', stAcc: 'Précision',
+    retryBtn: '🔁 Revoir les erreurs',
+    tLeft: 'a perdu patience !', tPickDish: 'Choisissez le plat demandé par le client !',
+    tOutOfStock: 'Plus de stock ! Répondez à une question pour cuisiner !',
+    tHappy: 'est ravi !', tNoQ: 'Aucune question chargée !',
+    tFreezeOn: '❄ Chrono et patience gelés pendant 15 s !',
+    tDoubleOn: '⚡ Pièces doublées pendant 30 s !',
+    tCorrect: '✅ Bravo !', tPlusFood: 'et +1 à tous les plats',
+    tShieldSaved: '🛡 Le bouclier vous a protégé !',
+    tWrong: '❌ Erreur ! Essayez la question suivante.',
+    defStartTitle: 'Joyeux Café',
+    defStartDesc: 'Répondez aux questions pour cuisiner, servez vos clients et débloquez de nouveaux plats !',
+    defStartBtn: 'Ouvrir le café !',
+    defEndTitle: 'Service terminé !',
+    defEndDesc: 'Excellent travail ! Les clients adorent votre café !',
+    defEndBtn: 'Rejouer', defCoin: 'Pièces'
+  },
+  es: {
+    shopBtn: '🛒 Tienda', finishBtn: '🏁 Finalizar',
+    quizBtn: '📝 Responder (+monedas y comida)',
+    freezeBtn: '❄ Congelar', doubleBtn: '⚡ 2x Monedas',
+    quizTitle: '❓ Responde bien para ganar monedas y comida',
+    quizRetry: '🔁 Repetir errores',
+    shopTitle: '🛒 Tienda del Café', shopFood: '🍔 Comida y Mejoras', shopBoost: '⚡ Potenciadores',
+    profit: 'Ganancia', stock: 'Stock', lvl: 'Nv.', unlock: 'Desbloquear', buy: 'Comprar',
+    owned: 'tienes', pcs: 'uds',
+    b5050: '✂ 50/50', b5050Desc: 'Elimina opciones incorrectas',
+    bFreeze: '❄ Congelar', bFreezeDesc: 'Pausa el reloj 15 s',
+    bShield: '🛡 Escudo', bShieldOn: '🛡 ¡Escudo activo!', bShieldDesc: 'Protege de un error',
+    bDouble: '⚡ 2x Monedas', bDoubleDesc: 'Monedas dobles por 30 s',
+    stScore: 'Puntos', stServed: 'Clientes atendidos', stAcc: 'Precisión',
+    retryBtn: '🔁 Repetir errores',
+    tLeft: '¡perdió la paciencia!', tPickDish: '¡Elige el plato que pidió el cliente!',
+    tOutOfStock: '¡Sin comida! ¡Responde una pregunta para cocinar más!',
+    tHappy: '¡está feliz!', tNoQ: '¡No hay preguntas cargadas!',
+    tFreezeOn: '❄ ¡Tiempo y paciencia congelados por 15 s!',
+    tDoubleOn: '⚡ ¡Monedas dobles durante 30 s!',
+    tCorrect: '✅ ¡Correcto!', tPlusFood: 'y +1 a todos los platos',
+    tShieldSaved: '🛡 ¡El escudo salvó tu vida y tu racha!',
+    tWrong: '❌ ¡Error! Intenta la siguiente pregunta.',
+    defStartTitle: 'Café Feliz',
+    defStartDesc: '¡Responde preguntas para cocinar, atiende a tus clientes y desbloquea nuevos platos en la tienda!',
+    defStartBtn: '¡Abrir Café!',
+    defEndTitle: '¡Turno completado!',
+    defEndDesc: '¡Gran trabajo! ¡A los clientes les encanta tu café!',
+    defEndBtn: 'Jugar de nuevo', defCoin: 'Monedas'
+  },
+  it: {
+    shopBtn: '🛒 Negozio', finishBtn: '🏁 Fine',
+    quizBtn: '📝 Rispondi (+monete e cibo)',
+    freezeBtn: '❄ Congela', doubleBtn: '⚡ 2x Monete',
+    quizTitle: '❓ Rispondi bene per guadagnare monete e cibo',
+    quizRetry: '🔁 Ripeti errori',
+    shopTitle: '🛒 Negozio del Caffè', shopFood: '🍔 Cibo e Potenziamenti', shopBoost: '⚡ Bonus',
+    profit: 'Guadagno', stock: 'Scorta', lvl: 'Lv.', unlock: 'Sblocca', buy: 'Compra',
+    owned: 'hai', pcs: 'pz',
+    b5050: '✂ 50/50', b5050Desc: 'Rimuove le risposte errate',
+    bFreeze: '❄ Congela', bFreezeDesc: 'Ferma il timer per 15 s',
+    bShield: '🛡 Scudo', bShieldOn: '🛡 Scudo attivo!', bShieldDesc: 'Protegge da un errore',
+    bDouble: '⚡ 2x Monete', bDoubleDesc: 'Monete doppie per 30 s',
+    stScore: 'Punteggio', stServed: 'Ospiti serviti', stAcc: 'Precisione',
+    retryBtn: '🔁 Ripeti errori',
+    tLeft: 'ha perso la pazienza!', tPickDish: 'Scegli il piatto richiesto dall’ospite!',
+    tOutOfStock: 'Scorta esaurita! Rispondi a una domanda per cucinare!',
+    tHappy: 'è felice!', tNoQ: 'Nessuna domanda caricata!',
+    tFreezeOn: '❄ Timer e pazienza congelati per 15 s!',
+    tDoubleOn: '⚡ Monete doppie attive per 30 s!',
+    tCorrect: '✅ Esatto!', tPlusFood: 'e +1 a tutti i piatti',
+    tShieldSaved: '🛡 Lo scudo ti ha salvato!',
+    tWrong: '❌ Errore! Prova la prossima domanda.',
+    defStartTitle: 'Caffè Felice',
+    defStartDesc: 'Rispondi alle domande per cucinare, servi gli ospiti e sblocca nuovi piatti nel negozio!',
+    defStartBtn: 'Apri il Caffè!',
+    defEndTitle: 'Turno completato!',
+    defEndDesc: 'Ottimo lavoro! Gli ospiti adorano il tuo caffè!',
+    defEndBtn: 'Gioca ancora', defCoin: 'Monete'
+  }
+};
+
+function createDefaultState() {
+  return {
+    gameLang: 'ru',
+    compressPreset: 'balanced',
+    optAutoCompress: true,
+    heroSize: 140,
+    heroOffsetX: 0,
+    heroOffsetY: 0,
+    counterHeightPct: 22,
+    optAutoRemoveBg: true,
+    bgTolerance: 38,
+    questions: getDefaultQuestions(),
+    optShuffleQ: true,
+    optRetryErrors: true,
+    heroes: getDefaultHeroes(),
+    foods: getDefaultFoods(),
+    coinName: 'Монеты',
+    coinImg: DEFAULT_COIN_SVG,
+    gameTimer: 180,
+    gameLives: 3,
+    coinsPerQ: 20,
+    pointsPerServe: 20,
+    startCoins: 0,
+    customerSlots: 3,
+    patienceSec: 35,
+    optShop: true,
+    optStreaks: true,
+    optBonus5050: true,
+    optBonusFreeze: true,
+    optBonusShield: true,
+    optBonusDouble: true,
+    fontFamily: "'Fredoka', 'Nunito', sans-serif",
+    fontSize: 16,
+    titleSize: 34,
+    colorText: '#2b2d42',
+    colorPrimary: '#ff6b35',
+    colorBtn: '#00b4d8',
+    colorCounter: '#8d5524',
+    bgPreset: 'cozy',
+    bgImage: '',
+    optSfx: true,
+    bgMusic: '',
+    startTitle: 'Весёлое Кафе',
+    startDesc: 'Отвечай на вопросы, готовь еду, корми гостей и открывай новые блюда в магазине!',
+    startBtnText: 'Открыть кафе!',
+    startFont: '',
+    startTitleSize: 36,
+    startDescSize: 17,
+    startBgColor: '#ff9f1c',
+    startTitleColor: '#ff6b35',
+    startTextColor: '#2b2d42',
+    startBtnColor: '#ff6b35',
+    startBgImage: '',
+    startImage: '',
+    endTitle: 'Смена завершена!',
+    endDesc: 'Отличная работа! Гости в восторге от твоего кафе!',
+    endBtnText: 'Играть ещё раз',
+    endFont: '',
+    endTitleSize: 36,
+    endDescSize: 17,
+    endBgColor: '#2ec4b6',
+    endTitleColor: '#ff6b35',
+    endTextColor: '#2b2d42',
+    endBtnColor: '#ff6b35',
+    endBgImage: '',
+    endImage: '',
+    iframeW: '100%',
+    iframeH: '650px'
+  };
+}
+
+let state = createDefaultState();
+let previewMode = 'game';
+let activeScreenSubTab = 'start';
+let previewTimer = null;
+
+// ===== РЕЖИМЫ ЖИВОГО РЕДАКТИРОВАНИЯ И ВКЛАДКИ =====
+function setPreviewMode(mode, silent) {
+  if (!['start', 'game', 'end'].includes(mode)) return;
+  previewMode = mode;
+  ['start', 'game', 'end'].forEach(m => {
+    const b = document.getElementById('pmBtn-' + m);
+    if (b) b.classList.toggle('active', m === mode);
+  });
+  if (mode === 'start' || mode === 'end') {
+    activeScreenSubTab = mode;
+    updateScreenSubTabUI(mode);
+  }
+  if (!silent) {
+    const frame = document.getElementById('previewFrame');
+    try {
+      if (frame && frame.contentWindow) {
+        frame.contentWindow.postMessage({ type: 'cafeSetMode', mode: previewMode }, '*');
+        return;
+      }
+    } catch (e) {}
+    refreshPreview(true);
+  }
+}
+
+function updateScreenSubTabUI(which) {
+  document.getElementById('subBtnStart')?.classList.toggle('active', which === 'start');
+  document.getElementById('subBtnEnd')?.classList.toggle('active', which === 'end');
+  document.getElementById('screenEd-start')?.classList.toggle('active', which === 'start');
+  document.getElementById('screenEd-end')?.classList.toggle('active', which === 'end');
+}
+
+function switchScreenEditor(which) {
+  activeScreenSubTab = which;
+  updateScreenSubTabUI(which);
+  setPreviewMode(which);
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+
+  if (id === 'screens') {
+    setPreviewMode(activeScreenSubTab || 'start');
+  } else if (id === 'assets' || id === 'mechanics' || id === 'design') {
+    if (previewMode !== 'game') setPreviewMode('game');
+  }
+}
+
+function populateForm() {
+  populateBulkFromQuestions();
+  const ids = [
+    'gameLang','compressPreset','heroSize','heroOffsetX','heroOffsetY','counterHeightPct','bgTolerance','coinName',
+    'gameTimer','gameLives','coinsPerQ','pointsPerServe','startCoins','customerSlots','patienceSec',
+    'fontFamily','fontSize','titleSize','colorText','colorPrimary','colorBtn','colorCounter',
+    'bgPreset',
+    'startTitle','startDesc','startBtnText','startFont','startTitleSize','startDescSize',
+    'startBgColor','startTitleColor','startTextColor','startBtnColor',
+    'endTitle','endDesc','endBtnText','endFont','endTitleSize','endDescSize',
+    'endBgColor','endTitleColor','endTextColor','endBtnColor',
+    'iframeW','iframeH'
+  ];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && state[id] !== undefined) el.value = state[id];
+  });
+  const checks = [
+    'optAutoRemoveBg','optAutoCompress','optShuffleQ','optRetryErrors','optShop','optStreaks','optBonus5050',
+    'optBonusFreeze','optBonusShield','optBonusDouble','optSfx'
+  ];
+  checks.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.checked = !!state[id];
+  });
+  document.getElementById('heroSizeVal').textContent = state.heroSize || 140;
+  document.getElementById('heroOffsetXVal').textContent = state.heroOffsetX || 0;
+  document.getElementById('heroOffsetYVal').textContent = state.heroOffsetY || 0;
+  document.getElementById('counterHeightVal').textContent = state.counterHeightPct || 22;
+  document.getElementById('bgTolVal').textContent = state.bgTolerance || 38;
+  document.getElementById('startTitleSizeVal').textContent = state.startTitleSize || 36;
+  document.getElementById('startDescSizeVal').textContent = state.startDescSize || 17;
+  document.getElementById('endTitleSizeVal').textContent = state.endTitleSize || 36;
+  document.getElementById('endDescSizeVal').textContent = state.endDescSize || 17;
+  document.getElementById('coinPreviewImg').src = state.coinImg || DEFAULT_COIN_SVG;
+  document.getElementById('bgStatus').textContent = state.bgImage ? ('Фон: ' + fmtSize(dataUrlByteSize(state.bgImage))) : 'Стандартный';
+  document.getElementById('startBgStatus').textContent = state.startBgImage ? ('Фон: ' + fmtSize(dataUrlByteSize(state.startBgImage))) : 'Цветной фон';
+  document.getElementById('endBgStatus').textContent = state.endBgImage ? ('Фон: ' + fmtSize(dataUrlByteSize(state.endBgImage))) : 'Цветной фон';
+  document.getElementById('bgmStatus').textContent = state.bgMusic ? ('🎵 Музыка (' + fmtSize(dataUrlByteSize(state.bgMusic)) + ')') : 'Музыка не загружена (рекомендуется MP3 до 3–5 МБ)';
+  renderHeroGrid();
+  renderFoodList();
+  renderTemplateList();
+  updateGitHubSizeMeter();
+}
+
+function updateState(liveOnly, targetMode) {
+  const numIds = [
+    'heroSize','heroOffsetX','heroOffsetY','counterHeightPct','bgTolerance','gameTimer','gameLives',
+    'coinsPerQ','pointsPerServe','startCoins','customerSlots','patienceSec','fontSize','titleSize',
+    'startTitleSize','startDescSize','endTitleSize','endDescSize'
+  ];
+  const strIds = [
+    'gameLang','compressPreset','coinName','fontFamily','colorText','colorPrimary','colorBtn','colorCounter','bgPreset',
+    'startTitle','startDesc','startBtnText','startFont','startBgColor','startTitleColor','startTextColor','startBtnColor',
+    'endTitle','endDesc','endBtnText','endFont','endBgColor','endTitleColor','endTextColor','endBtnColor',
+    'iframeW','iframeH'
+  ];
+  const chkIds = [
+    'optAutoRemoveBg','optAutoCompress','optShuffleQ','optRetryErrors','optShop','optStreaks','optBonus5050',
+    'optBonusFreeze','optBonusShield','optBonusDouble','optSfx'
+  ];
+
+  numIds.forEach(id => { const el = document.getElementById(id); if (el) state[id] = Number(el.value) || 0; });
+  strIds.forEach(id => { const el = document.getElementById(id); if (el) state[id] = el.value; });
+  chkIds.forEach(id => { const el = document.getElementById(id); if (el) state[id] = el.checked; });
+  if (state.customerSlots < 2) state.customerSlots = 2;
+  if (state.customerSlots > 4) state.customerSlots = 4;
+
+  if (targetMode && previewMode !== targetMode) setPreviewMode(targetMode);
+  if (liveOnly) pushLiveUpdate();
+  else schedulePreview();
+}
+
+function pushLiveUpdate() {
+  const frame = document.getElementById('previewFrame');
+  try {
+    if (frame && frame.contentWindow) {
+      frame.contentWindow.postMessage({ type: 'cafeLiveUpdate', cfg: state, mode: previewMode }, '*');
+      return;
+    }
+  } catch (e) {}
+  schedulePreview();
+}
+
+function resetHeroPosition() {
+  state.heroOffsetX = 0;
+  state.heroOffsetY = 0;
+  populateForm();
+  pushLiveUpdate();
+}
+
+function applyLangDefaultsToScreens() {
+  const L = GAME_I18N[state.gameLang] || GAME_I18N.ru;
+  state.startTitle = L.defStartTitle;
+  state.startDesc = L.defStartDesc;
+  state.startBtnText = L.defStartBtn;
+  state.endTitle = L.defEndTitle;
+  state.endDesc = L.defEndDesc;
+  state.endBtnText = L.defEndBtn;
+  state.coinName = L.defCoin;
+  populateForm();
+  refreshPreview(true);
+}
+
+function schedulePreview() {
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => refreshPreview(false), 320);
+}
+
+// ===== ВОПРОСЫ ЕДИНЫМИ ПОЛЯМИ =====
+function populateBulkFromQuestions() {
+  const qs = state.questions || [];
+  document.getElementById('bulkQuestions').value = qs.map(x => x.q).join('\n');
+  document.getElementById('bulkCorrect').value = qs.map(x => x.a).join('\n');
+  document.getElementById('bulkDistractors').value = qs.map(x => (x.d || []).join('; ')).join('\n');
+  document.getElementById('qCountBadge').textContent = qs.length + ' вопр.';
+}
+
+function syncQuestionsFromBulk() {
+  const qLines = document.getElementById('bulkQuestions').value.split('\n');
+  const aLines = document.getElementById('bulkCorrect').value.split('\n');
+  const dLines = document.getElementById('bulkDistractors').value.split('\n');
+  const max = Math.max(qLines.length, aLines.length);
+  const parsed = [];
+  for (let i = 0; i < max; i++) {
+    const q = (qLines[i] || '').trim();
+    const a = (aLines[i] || '').trim();
+    const dRaw = (dLines[i] || '').trim();
+    if (!q || !a) continue;
+    const d = dRaw ? dRaw.split(/[;|]/).map(s => s.trim()).filter(Boolean) : ['Вариант 2', 'Вариант 3'];
+    parsed.push({ q, a, d });
+  }
+  state.questions = parsed;
+  document.getElementById('qCountBadge').textContent = parsed.length + ' вопр.';
+  schedulePreview();
+}
+
+function shuffleQuestionsDemo() {
+  state.questions = getDefaultQuestions();
+  populateBulkFromQuestions();
+  schedulePreview();
+}
+
+function clearQuestions() {
+  state.questions = [];
+  populateBulkFromQuestions();
+  schedulePreview();
+}
+
+// ===== ГЕРОИ (ДО 10 КАРТИНОК / GIF + УДАЛЕНИЕ ФОНА + СЖАТИЕ) =====
+function renderHeroGrid() {
+  const grid = document.getElementById('heroGrid');
+  document.getElementById('heroCountBadge').textContent = state.heroes.length + ' / 10';
+  grid.innerHTML = '';
+  state.heroes.forEach((h, idx) => {
+    const div = document.createElement('div');
+    div.className = 'asset-item';
+    const sz = fmtSize(dataUrlByteSize(h.img));
+    const thumbHtml = (h.sprite && h.sprite.frames > 1)
+      ? '<div class="sprite-preview" style="background-image:url(\'' + h.img + '\');background-size:' + (h.sprite.cols * 100) + '% ' + (h.sprite.rows * 100) + '%;background-position:0% 0%;"></div>'
+      : '<img src="' + h.img + '" alt="">';
+    const tagTxt = (h.sprite ? '⚡ ' : '') + sz;
+    div.innerHTML =
+      '<button class="asset-wand" title="Убрать белый фон" onclick="cleanHeroBg(' + idx + ')">🪄</button>' +
+      '<button class="asset-del" title="Удалить" onclick="deleteHero(' + idx + ')">×</button>' +
+      '<div class="asset-thumb">' + thumbHtml + '<span class="asset-size-tag">' + tagTxt + '</span></div>' +
+      '<input type="text" value="' + escapeAttr(h.name) + '" style="padding:4px 6px;border:1px solid #e9d8c8;border-radius:7px;font-size:12px;font-weight:700;" oninput="renameHero(' + idx + ', this.value)">';
+    grid.appendChild(div);
+  });
+}
+
+function uploadHeroes(e) {
+  const files = Array.from(e.target.files || []);
+  const remaining = 10 - state.heroes.length;
+  if (remaining <= 0) {
+    alert('Достигнут лимит: максимум 10 героев. Удалите лишних, чтобы добавить новых.');
+    e.target.value = '';
+    return;
+  }
+  const toLoad = files.slice(0, remaining);
+  const prof = COMPRESS_PROFILES[state.compressPreset] || COMPRESS_PROFILES.balanced;
+
+  toLoad.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = async ev => {
+      let dataUrl = ev.target.result;
+      let sprite = null;
+      const isGif = file.type === 'image/gif' || /\.gif$/i.test(file.name);
+
+      if (isGif) {
+        if (state.optAutoCompress && dataUrl.length > 450000) {
+          const res = await compressGifToSprite(dataUrl, prof);
+          if (res.converted) {
+            dataUrl = res.img;
+            sprite = res.sprite;
+          }
+        }
+      } else {
+        if (state.optAutoRemoveBg) {
+          dataUrl = await removeWhiteBackground(dataUrl, state.bgTolerance);
+        } else if (state.optAutoCompress) {
+          dataUrl = await compressStaticImage(dataUrl, prof.spriteMax, prof.spriteQ, true);
+        }
+      }
+
+      state.heroes.push({
+        id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: file.name.replace(/\.[^.]+$/, '').slice(0, 18),
+        img: dataUrl,
+        sprite: sprite
+      });
+      renderHeroGrid();
+      updateGitHubSizeMeter();
+      schedulePreview();
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value = '';
+}
+
+async function cleanHeroBg(idx) {
+  const h = state.heroes[idx];
+  if (!h) return;
+  h.img = await removeWhiteBackground(h.img, state.bgTolerance, h.sprite);
+  renderHeroGrid();
+  updateGitHubSizeMeter();
+  schedulePreview();
+}
+
+function deleteHero(idx) {
+  if (state.heroes.length <= 1) {
+    alert('В кафе должен остаться хотя бы 1 герой!');
+    return;
+  }
+  state.heroes.splice(idx, 1);
+  renderHeroGrid();
+  updateGitHubSizeMeter();
+  schedulePreview();
+}
+
+function renameHero(idx, val) {
+  state.heroes[idx].name = val;
+  schedulePreview();
+}
+
+function resetDefaultHeroes() {
+  state.heroes = getDefaultHeroes();
+  renderHeroGrid();
+  updateGitHubSizeMeter();
+  schedulePreview();
+}
+
+// ===== ЕДА И МАГАЗИН (+ УДАЛЕНИЕ ФОНА И СЖАТИЕ) =====
+function renderFoodList() {
+  const wrap = document.getElementById('foodList');
+  wrap.innerHTML = '';
+  state.foods.forEach((f, idx) => {
+    const row = document.createElement('div');
+    row.className = 'food-row';
+    row.innerHTML =
+      '<div class="food-thumb" title="Нажмите, чтобы загрузить картинку блюда" onclick="triggerFoodImg(' + idx + ')">' +
+        '<img src="' + f.img + '" alt="">' +
+      '</div>' +
+      '<div class="food-fields">' +
+        '<input type="text" value="' + escapeAttr(f.name) + '" placeholder="Название" oninput="updateFoodField(' + idx + ', \'name\', this.value)">' +
+        '<input type="number" value="' + f.cost + '" min="0" placeholder="Цена" title="Цена открытия в магазине (0 = открыто)" oninput="updateFoodField(' + idx + ', \'cost\', Number(this.value)||0)">' +
+        '<input type="number" value="' + f.reward + '" min="1" placeholder="Доход" title="Монет за подачу гостю" oninput="updateFoodField(' + idx + ', \'reward\', Number(this.value)||10)">' +
+        '<label style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:800;margin:0;">' +
+          '<input type="checkbox" ' + (f.unlocked ? 'checked' : '') + ' onchange="updateFoodField(' + idx + ', \'unlocked\', this.checked)"> Открыто сразу' +
+        '</label>' +
+      '</div>' +
+      '<div class="food-actions">' +
+        '<button class="btn btn-purple btn-sm" title="Убрать белый фон" onclick="cleanFoodBg(' + idx + ')">🪄</button>' +
+        '<button class="btn btn-danger btn-sm" title="Удалить блюдо" onclick="deleteFood(' + idx + ')">🗑</button>' +
+      '</div>';
+    wrap.appendChild(row);
+  });
+}
+
+let activeFoodImgIdx = -1;
+const hiddenFoodInput = document.createElement('input');
+hiddenFoodInput.type = 'file';
+hiddenFoodInput.accept = 'image/*';
+hiddenFoodInput.onchange = e => {
+  const file = e.target.files[0];
+  if (!file || activeFoodImgIdx < 0) return;
+  const prof = COMPRESS_PROFILES[state.compressPreset] || COMPRESS_PROFILES.balanced;
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    let dataUrl = ev.target.result;
+    if (file.type !== 'image/gif') {
+      if (state.optAutoRemoveBg) {
+        dataUrl = await removeWhiteBackground(dataUrl, state.bgTolerance);
+      } else if (state.optAutoCompress) {
+        dataUrl = await compressStaticImage(dataUrl, Math.min(260, prof.spriteMax), prof.spriteQ, true);
+      }
+    }
+    state.foods[activeFoodImgIdx].img = dataUrl;
+    renderFoodList();
+    updateGitHubSizeMeter();
+    schedulePreview();
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+};
+
+function triggerFoodImg(idx) {
+  activeFoodImgIdx = idx;
+  hiddenFoodInput.click();
+}
+
+async function cleanFoodBg(idx) {
+  const f = state.foods[idx];
+  if (!f) return;
+  f.img = await removeWhiteBackground(f.img, state.bgTolerance);
+  renderFoodList();
+  updateGitHubSizeMeter();
+  schedulePreview();
+}
+
+function updateFoodField(idx, key, val) {
+  state.foods[idx][key] = val;
+  schedulePreview();
+}
+
+function addNewFood() {
+  state.foods.push({
+    id: 'f_' + Date.now(),
+    name: 'Новое блюдо',
+    img: makeFoodSvg('#dbeafe', '🍩'),
+    cost: 220,
+    reward: 65,
+    unlocked: false
+  });
+  renderFoodList();
+  schedulePreview();
+}
+
+function deleteFood(idx) {
+  if (state.foods.length <= 1) {
+    alert('В меню должно быть хотя бы 1 блюдо!');
+    return;
+  }
+  state.foods.splice(idx, 1);
+  if (!state.foods.some(f => f.unlocked)) state.foods[0].unlocked = true;
+  renderFoodList();
+  updateGitHubSizeMeter();
+  schedulePreview();
+}
+
+// ===== ОДИНОЧНЫЕ КАРТИНКИ И АУДИО (СО СЖАТИЕМ) =====
+function uploadSingleImage(e, field, allowRemoveBg, targetMode) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const prof = COMPRESS_PROFILES[state.compressPreset] || COMPRESS_PROFILES.balanced;
+  const isBg = (field === 'bgImage' || field === 'startBgImage' || field === 'endBgImage');
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    let dataUrl = ev.target.result;
+    if (file.type !== 'image/gif') {
+      if (allowRemoveBg && state.optAutoRemoveBg) {
+        dataUrl = await removeWhiteBackground(dataUrl, state.bgTolerance);
+      } else if (state.optAutoCompress) {
+        dataUrl = await compressStaticImage(dataUrl, isBg ? prof.bgMax : prof.spriteMax, isBg ? prof.bgQ : prof.spriteQ, !isBg);
+      }
+    }
+    state[field] = dataUrl;
+    populateForm();
+    if (targetMode && previewMode !== targetMode) setPreviewMode(targetMode);
+    pushLiveUpdate();
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+async function cleanSingleImgBg(field, targetMode) {
+  if (!state[field]) return;
+  state[field] = await removeWhiteBackground(state[field], state.bgTolerance);
+  populateForm();
+  if (targetMode && previewMode !== targetMode) setPreviewMode(targetMode);
+  pushLiveUpdate();
+}
+
+function resetCoinImg() {
+  state.coinImg = DEFAULT_COIN_SVG;
+  populateForm();
+  pushLiveUpdate();
+}
+
+function uploadAudio(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    let dataUrl = ev.target.result;
+    if (state.optAutoCompress && /wav/i.test(file.type || file.name) && file.size > 1.2 * 1024 * 1024) {
+      edToast('⏳ Сжимаю WAV-аудио для GitHub...');
+      dataUrl = await compressWavAudioIfHuge(file, dataUrl);
+    }
+    state.bgMusic = dataUrl;
+    populateForm();
+    schedulePreview();
+    if (dataUrlByteSize(dataUrl) > 8 * 1024 * 1024) {
+      edToast('⚠ Музыка тяжёлая (' + fmtSize(dataUrlByteSize(dataUrl)) + '). Лучше использовать MP3 до 3–5 МБ.');
+    }
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function clearField(field, targetMode) {
+  state[field] = '';
+  populateForm();
+  if (targetMode && previewMode !== targetMode) setPreviewMode(targetMode);
+  pushLiveUpdate();
+}
+
+// ===== ШАБЛОНЫ ИГР (БЕЗ ВОПРОСОВ) =====
+function getSavedTemplates() {
+  try { return JSON.parse(localStorage.getItem(TPL_STORAGE_KEY) || '[]'); }
+  catch (e) { return []; }
+}
+
+function makeTemplateSnapshot(name) {
+  const clone = JSON.parse(JSON.stringify(state));
+  delete clone.questions;
+  return { id: 'tpl_' + Date.now(), name: name || 'Шаблон кафе', data: clone };
+}
+
+function saveTemplateToStorage() {
+  const inp = document.getElementById('templateNameInput');
+  const name = inp.value.trim() || ('Шаблон ' + new Date().toLocaleDateString());
+  const list = getSavedTemplates();
+  list.unshift(makeTemplateSnapshot(name));
+  try {
+    localStorage.setItem(TPL_STORAGE_KEY, JSON.stringify(list));
+    inp.value = '';
+    renderTemplateList();
+    edToast('✅ Шаблон сохранён!');
+  } catch (err) {
+    alert('Шаблон слишком тяжёлый для памяти браузера. Нажмите «🗜 Оптимизатор веса» или сохраните через «Скачать шаблон (.json)».');
+  }
+}
+
+function renderTemplateList() {
+  const wrap = document.getElementById('templateList');
+  const list = getSavedTemplates();
+  if (!list.length) {
+    wrap.innerHTML = '<div class="hint">Сохранённых шаблонов пока нет.</div>';
+    return;
+  }
+  wrap.innerHTML = '';
+  list.forEach((t, idx) => {
+    const div = document.createElement('div');
+    div.className = 'tpl-item';
+    div.innerHTML =
+      '<span style="font-weight:800;font-size:13px;">🎨 ' + escapeHtml(t.name) + '</span>' +
+      '<div style="display:flex;gap:6px;">' +
+        '<button class="btn btn-success btn-sm" onclick="applyTemplate(' + idx + ')">Применить</button>' +
+        '<button class="btn btn-danger btn-sm" onclick="deleteTemplate(' + idx + ')">×</button>' +
+      '</div>';
+    wrap.appendChild(div);
+  });
+}
+
+function applyTemplate(idx) {
+  const list = getSavedTemplates();
+  if (!list[idx]) return;
+  const keepQuestions = state.questions;
+  state = Object.assign(createDefaultState(), list[idx].data, { questions: keepQuestions });
+  populateForm();
+  refreshPreview(true);
+}
+
+function deleteTemplate(idx) {
+  const list = getSavedTemplates();
+  list.splice(idx, 1);
+  localStorage.setItem(TPL_STORAGE_KEY, JSON.stringify(list));
+  renderTemplateList();
+}
+
+function exportTemplateJSON() {
+  const name = document.getElementById('templateNameInput').value.trim() || 'cafe-template';
+  const snap = makeTemplateSnapshot(name);
+  downloadBlob(JSON.stringify(snap), name.replace(/\s+/g, '_') + '.json', 'application/json');
+}
+
+function importTemplateJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      const data = parsed.data || parsed;
+      const keepQuestions = state.questions;
+      state = Object.assign(createDefaultState(), data, { questions: keepQuestions });
+      populateForm();
+      refreshPreview(true);
+      edToast('✅ Шаблон применён! Вопросы сохранены.');
+    } catch (err) {
+      alert('Ошибка чтения файла шаблона JSON.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ===== ЭКСПОРТ / ИМПОРТ ПОЛНОЙ ИГРЫ С АВТОСЖАТИЕМ <= 25 МБ =====
+function exportJSON() {
+  const name = (state.startTitle || 'cafe-game').replace(/[^\wа-яА-ЯёЁ-]+/g, '_');
+  downloadBlob(JSON.stringify(state), name + '.json', 'application/json');
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      state = Object.assign(createDefaultState(), parsed);
+      populateForm();
+      refreshPreview(true);
+    } catch (err) {
+      alert('Не удалось загрузить JSON. Проверьте файл.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+async function prepareOptimizedExportHTML() {
+  let exportCfg = JSON.parse(JSON.stringify(state));
+  let html = buildGameHTML(exportCfg, null, true);
+  let size = new Blob([html]).size;
+
+  if (size > GITHUB_SAFE_BYTES || state.optAutoCompress) {
+    const startProfile = state.compressPreset || 'balanced';
+    const order = startProfile === 'ultra' ? ['ultra'] : (startProfile === 'compact' ? ['compact', 'ultra'] : ['balanced', 'compact', 'ultra']);
+    for (let i = 0; i < order.length; i++) {
+      if (i > 0 && size <= GITHUB_SAFE_BYTES) break;
+      await optimizeConfigObj(exportCfg, order[i]);
+      html = buildGameHTML(exportCfg, null, true);
+      size = new Blob([html]).size;
+      if (size <= GITHUB_SAFE_BYTES) break;
+    }
+  }
+  return { html, size };
+}
+
+async function downloadGameHTML(asIndexHtml) {
+  edToast('⏳ Оптимизирую игру под GitHub (≤ 25 МБ)...');
+  const res = await prepareOptimizedExportHTML();
+  if (res.size > GITHUB_LIMIT_BYTES) {
+    openOptimizerModal();
+    alert('Даже после автосжатия файл весит ' + fmtSize(res.size) + ' (лимит GitHub — 25 МБ). Удалите слишком тяжёлую музыку или сожмите GIF в открывшемся окне оптимизатора.');
+    return;
+  }
+  const filename = asIndexHtml
+    ? 'index.html'
+    : ((state.startTitle || 'cafe-game').replace(/[^\wа-яА-ЯёЁ-]+/g, '_') + '.html');
+  downloadBlob(res.html, filename, 'text/html;charset=utf-8');
+  edToast('✅ Скачан ' + filename + ' (' + fmtSize(res.size) + ' — готов для GitHub!)');
+}
+
+async function openGeniallyModal() {
+  edToast('⏳ Подготавливаю сжатый код для Genially...');
+  const res = await prepareOptimizedExportHTML();
+  const escaped = res.html.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  const w = state.iframeW || '100%';
+  const h = state.iframeH || '650px';
+  const code = '<iframe srcdoc="' + escaped + '" width="' + w + '" height="' + h + '" style="border:none;border-radius:16px;overflow:hidden;" allow="autoplay; fullscreen" allowfullscreen></iframe>';
+  document.getElementById('geniallyCodeArea').value = code;
+  document.getElementById('geniallyModal').classList.add('open');
+}
+
+function copyGeniallyCode() {
+  const ta = document.getElementById('geniallyCodeArea');
+  ta.select();
+  navigator.clipboard.writeText(ta.value).then(() => edToast('📋 Код iframe скопирован!'));
+}
+
+function downloadBlob(content, filename, type) {
+  const blob = new Blob([content], { type: type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function refreshPreview() {
+  const frame = document.getElementById('previewFrame');
+  frame.srcdoc = buildGameHTML(state, previewMode, false);
+}
+
+function toggleFullscreenPreview() {
+  const el = document.querySelector('.preview-pane');
+  if (!document.fullscreenElement) el.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function escapeAttr(s) { return escapeHtml(s); }
+
+// ===== ДЕДУПЛИКАЦИЯ АССЕТОВ И МИНИФИКАЦИЯ CSS =====
+function packConfigAssets(cfg) {
+  const pool = [];
+  const map = new Map();
+  const walk = val => {
+    if (typeof val === 'string' && val.length > 200 && val.indexOf('data:') === 0) {
+      if (!map.has(val)) {
+        map.set(val, pool.length);
+        pool.push(val);
+      }
+      return '__A' + map.get(val) + '__';
+    }
+    if (Array.isArray(val)) return val.map(walk);
+    if (val && typeof val === 'object') {
+      const out = {};
+      for (const k in val) out[k] = walk(val[k]);
+      return out;
+    }
+    return val;
+  };
+  return { packed: walk(cfg), pool: pool };
+}
+
+function minifyCss(css) {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{}:;,>+~])\s*/g, '$1')
+    .replace(/;}/g, '}')
+    .trim();
+}
+
+// ===== ГЕНЕРАТОР САМОЙ ИГРЫ CAFE (БЕЗ ДУБЛЕЙ BASE64 + WEBP-СПРАЙТЫ + LIVE-РЕЖИМЫ) =====
+function buildGameHTML(cfg, initialPreviewMode, minifyForExport) {
+  const langCode = cfg.gameLang || 'ru';
+  const L = GAME_I18N[langCode] || GAME_I18N.ru;
+  const initModeJson = JSON.stringify(initialPreviewMode || null);
+
+  // Удаляем ненужные в самой игре поля редактора при экспорте
+  const cleanCfg = Object.assign({}, cfg);
+  delete cleanCfg.iframeW;
+  delete cleanCfg.iframeH;
+  delete cleanCfg.optAutoRemoveBg;
+  delete cleanCfg.optAutoCompress;
+  delete cleanCfg.bgTolerance;
+  delete cleanCfg.compressPreset;
+
+  // Упаковываем ассеты без дублирования
+  const { packed, pool } = packConfigAssets(cleanCfg);
+  const safePoolJson = JSON.stringify(pool).replace(/<\/script>/gi, '<\\/script>');
+  const safeCfgJson = JSON.stringify(packed).replace(/<\/script>/gi, '<\\/script>');
+  const safeLangJson = JSON.stringify(L).replace(/<\/script>/gi, '<\\/script>');
+
+  const heroPx = Math.max(60, Math.min(260, Number(cfg.heroSize) || 140));
+  const heroX = Math.max(-160, Math.min(160, Number(cfg.heroOffsetX) || 0));
+  const heroY = Math.max(-160, Math.min(160, Number(cfg.heroOffsetY) || 0));
+  const counterPct = Math.max(10, Math.min(40, Number(cfg.counterHeightPct) || 22));
+  const heroOverlapPx = Math.round(heroPx * 0.14);
+
+  const startFontCss = cfg.startFont || cfg.fontFamily || "'Fredoka', 'Nunito', sans-serif";
+  const endFontCss = cfg.endFont || cfg.fontFamily || "'Fredoka', 'Nunito', sans-serif";
+
+  let rawCss = `
+  :root {
+    --font: ${cfg.fontFamily || "'Fredoka', 'Nunito', sans-serif"};
+    --fs: ${Number(cfg.fontSize) || 16}px;
+    --ts: ${Number(cfg.titleSize) || 34}px;
+    --txt: ${cfg.colorText || '#2b2d42'};
+    --pri: ${cfg.colorPrimary || '#ff6b35'};
+    --btn: ${cfg.colorBtn || '#00b4d8'};
+    --cnt: ${cfg.colorCounter || '#8d5524'};
+    --hero-sz: ${heroPx}px;
+    --hero-x: ${heroX}px;
+    --hero-y: ${heroY}px;
+    --counter-h: ${counterPct}vh;
+    --hero-overlap: ${heroOverlapPx}px;
+    --start-font: ${startFontCss};
+    --start-ts: ${Number(cfg.startTitleSize) || 36}px;
+    --start-ds: ${Number(cfg.startDescSize) || 17}px;
+    --start-tc: ${cfg.startTitleColor || cfg.colorPrimary || '#ff6b35'};
+    --start-dc: ${cfg.startTextColor || cfg.colorText || '#2b2d42'};
+    --start-bc: ${cfg.startBtnColor || cfg.colorPrimary || '#ff6b35'};
+    --end-font: ${endFontCss};
+    --end-ts: ${Number(cfg.endTitleSize) || 36}px;
+    --end-ds: ${Number(cfg.endDescSize) || 17}px;
+    --end-tc: ${cfg.endTitleColor || cfg.colorPrimary || '#ff6b35'};
+    --end-dc: ${cfg.endTextColor || cfg.colorText || '#2b2d42'};
+    --end-bc: ${cfg.endBtnColor || cfg.colorPrimary || '#ff6b35'};
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    font-family: var(--font);
+    font-size: var(--fs);
+    color: var(--txt);
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .screen {
+    position: fixed; inset: 0; display: none; flex-direction: column;
+    align-items: center; justify-content: center; padding: 20px; z-index: 50; text-align: center;
+  }
+  .screen.active { display: flex; }
+  #startScreen { font-family: var(--start-font); }
+  #endScreen { font-family: var(--end-font); }
+  .screen-card {
+    background: rgba(255,255,255,0.95); backdrop-filter: blur(6px); border-radius: 26px;
+    padding: 28px 32px; max-width: 560px; width: 100%;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.25); border: 4px solid #fff; animation: popIn 0.35s ease;
+  }
+  #startScreen .screen-card h1 { font-size: var(--start-ts); color: var(--start-tc); margin-bottom: 12px; line-height: 1.15; }
+  #startScreen .screen-card p { font-size: var(--start-ds); color: var(--start-dc); margin-bottom: 18px; line-height: 1.45; font-weight: 700; }
+  #startCardBtn { background: var(--start-bc); font-family: var(--start-font); }
+  #endScreen .screen-card h1 { font-size: var(--end-ts); color: var(--end-tc); margin-bottom: 12px; line-height: 1.15; }
+  #endScreen .screen-card p { font-size: var(--end-ds); color: var(--end-dc); margin-bottom: 18px; line-height: 1.45; font-weight: 700; }
+  #endCardBtn { background: var(--end-bc); font-family: var(--end-font); }
+  .screen-img { max-width: 180px; max-height: 140px; object-fit: contain; margin: 0 auto 14px; display: block; border-radius: 16px; }
+  .gbtn {
+    border: none; border-radius: 16px; padding: 12px 24px; font-family: var(--font);
+    font-size: calc(var(--fs) * 1.05); font-weight: 800; color: #fff; background: var(--btn);
+    cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,0.22); transition: transform 0.12s, filter 0.12s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .gbtn:hover { filter: brightness(1.06); transform: translateY(-2px); }
+  .gbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.22); }
+  .gbtn-pri { background: var(--pri); }
+  .gbtn-ok { background: #2ec4b6; }
+  .gbtn-warn { background: #ffb703; color: #2b2d42; }
+  .gbtn-danger { background: #e63946; }
+  .gbtn-sm { padding: 7px 14px; font-size: calc(var(--fs) * 0.85); border-radius: 12px; }
+  .hud {
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); padding: 7px 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    border-bottom: 3px solid rgba(0,0,0,0.08); box-shadow: 0 4px 14px rgba(0,0,0,0.1); z-index: 20; flex-shrink: 0;
+  }
+  .hud-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    background: #fff; border: 2px solid #fed7aa; border-radius: 999px; padding: 4px 12px;
+    font-weight: 900; display: inline-flex; align-items: center; gap: 6px;
+    font-size: calc(var(--fs) * 0.92); box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .pill img { width: 22px; height: 22px; object-fit: contain; }
+  .pill.streak { background: #fff3cd; border-color: #ffb703; color: #b45309; }
+  .pill.double-on { background: #fef08a; border-color: #eab308; animation: pulse 0.9s infinite; }
+  .cafe-stage { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; position: relative; overflow: hidden; }
+  .customers-row {
+    display: flex; justify-content: space-evenly; align-items: flex-end; gap: 12px;
+    padding: 8px 16px calc(var(--counter-h) - var(--hero-overlap)); flex: 1; min-height: 0; z-index: 4;
+  }
+  .customer-slot {
+    flex: 1; max-width: calc(var(--hero-sz) * 1.65); display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end; position: relative; cursor: pointer;
+    transform: translate(var(--hero-x), var(--hero-y)); transition: transform 0.12s;
+  }
+  .customer-slot:hover .hero-img { transform: scale(1.05); }
+  .customer-slot.enter { animation: slideUp 0.35s ease; }
+  .customer-slot.happy { animation: jumpHappy 0.45s ease; }
+  .order-bubble {
+    background: #fff; border: 3px solid var(--pri); border-radius: 16px; padding: 6px 9px;
+    margin-bottom: 6px; box-shadow: 0 6px 16px rgba(0,0,0,0.18); display: flex;
+    flex-direction: column; align-items: center; gap: 4px; min-width: 105px; position: relative;
+  }
+  .order-bubble::after {
+    content: ""; position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%);
+    border-width: 9px 7px 0 7px; border-style: solid; border-color: var(--pri) transparent transparent transparent;
+  }
+  .order-items { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+  .order-chip {
+    display: flex; align-items: center; gap: 3px; background: #fff8f1; border: 2px solid #fed7aa;
+    border-radius: 10px; padding: 2px 6px; font-size: 12px; font-weight: 900; transition: transform 0.12s;
+  }
+  .order-chip.can-serve { border-color: #2ec4b6; background: #e6fffa; cursor: pointer; }
+  .order-chip.can-serve:hover { transform: scale(1.1); }
+  .order-chip img { width: 24px; height: 24px; object-fit: contain; }
+  .patience-bar { width: 100%; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .patience-fill { height: 100%; background: #2ec4b6; transition: width 0.25s linear, background 0.3s; }
+  .hero-name {
+    background: rgba(255,255,255,0.9); padding: 2px 9px; border-radius: 999px; font-size: 11px;
+    font-weight: 900; margin-bottom: 3px; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .hero-img {
+    width: var(--hero-sz); height: var(--hero-sz); object-fit: contain;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.22)); transition: transform 0.18s, width 0.12s, height 0.12s;
+  }
+  .hero-sprite { background-repeat: no-repeat; flex-shrink: 0; }
+  .counter {
+    position: absolute; left: 0; right: 0; bottom: 0; min-height: var(--counter-h);
+    padding: 8px 14px 10px; display: flex; flex-direction: column; justify-content: center; gap: 8px; z-index: 8;
+  }
+  .tray-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .plate {
+    background: rgba(255,255,255,0.94); border: 3px solid #e2e8f0; border-radius: 14px;
+    padding: 4px 10px; display: flex; align-items: center; gap: 7px; cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; position: relative;
+    min-width: 108px; box-shadow: 0 4px 10px rgba(0,0,0,0.14);
+  }
+  .plate:hover { transform: translateY(-3px); }
+  .plate.selected { border-color: #2ec4b6; box-shadow: 0 0 0 4px rgba(46,196,182,0.35); transform: translateY(-4px); }
+  .plate.empty { opacity: 0.65; }
+  .plate img { width: 34px; height: 34px; object-fit: contain; }
+  .plate-info { text-align: left; line-height: 1.15; }
+  .plate-name { font-weight: 900; font-size: 12px; }
+  .plate-stock { font-weight: 900; font-size: 11px; color: var(--pri); }
+  .action-bar { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); display: none;
+    align-items: center; justify-content: center; padding: 16px; z-index: 40;
+  }
+  .overlay.open { display: flex; }
+  .modal-card {
+    background: #fff; border-radius: 24px; max-width: 640px; width: 100%; max-height: 90vh;
+    overflow-y: auto; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    border: 4px solid var(--pri); animation: popIn 0.25s ease;
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+  .modal-head h2 { color: var(--pri); font-size: calc(var(--fs) * 1.35); }
+  .q-box {
+    background: #fff8f1; border: 2px solid #fed7aa; border-radius: 16px; padding: 16px;
+    text-align: center; font-size: calc(var(--fs) * 1.25); font-weight: 900; margin-bottom: 14px;
+  }
+  .ans-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .ans-btn {
+    border: none; border-radius: 14px; padding: 14px 12px; font-family: var(--font);
+    font-size: calc(var(--fs) * 1.05); font-weight: 800; color: #fff; cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.2); transition: transform 0.1s, opacity 0.2s;
+  }
+  .ans-btn:hover { transform: translateY(-2px); }
+  .ans-btn.c0 { background: #ff6b35; }
+  .ans-btn.c1 { background: #00b4d8; }
+  .ans-btn.c2 { background: #8338ec; }
+  .ans-btn.c3 { background: #2ec4b6; }
+  .ans-btn.correct { background: #16a34a !important; transform: scale(1.03); }
+  .ans-btn.wrong { background: #dc2626 !important; opacity: 0.7; }
+  .ans-btn.hidden-opt { opacity: 0.15; pointer-events: none; }
+  .booster-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+  .booster-btn {
+    background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 12px; padding: 6px 10px;
+    font-family: var(--font); font-weight: 800; font-size: 13px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; color: var(--txt);
+  }
+  .booster-btn:hover:not(:disabled) { border-color: var(--pri); background: #fff7ed; }
+  .booster-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .booster-btn.active-shield { background: #dbeafe; border-color: #2563eb; color: #1d4ed8; }
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .shop-item {
+    background: #fffbf7; border: 2px solid #fed7aa; border-radius: 16px; padding: 10px;
+    text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .shop-item img { width: 54px; height: 54px; object-fit: contain; }
+  .shop-item h4 { font-size: 14px; font-weight: 900; }
+  .shop-item small { font-size: 12px; color: #64748b; font-weight: 700; }
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0 18px; }
+  .stat-box { background: #fff8f1; border: 2px solid #fed7aa; border-radius: 14px; padding: 10px; }
+  .stat-box b { display: block; font-size: 22px; color: var(--end-tc); }
+  .stat-box span { font-size: 12px; font-weight: 800; color: #64748b; }
+  .toast {
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #1e293b;
+    color: #fff; padding: 8px 18px; border-radius: 999px; font-weight: 800; font-size: 14px;
+    z-index: 80; pointer-events: none; opacity: 0; transition: opacity 0.25s, transform 0.25s;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 6px); }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translate(var(--hero-x), calc(var(--hero-y) + 28px)); }
+    to { opacity: 1; transform: translate(var(--hero-x), var(--hero-y)); }
+  }
+  @keyframes jumpHappy {
+    0%, 100% { transform: translate(var(--hero-x), var(--hero-y)); }
+    50% { transform: translate(var(--hero-x), calc(var(--hero-y) - 20px)) scale(1.08); }
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  .need-restock { animation: pulse 0.9s infinite; box-shadow: 0 0 0 4px rgba(255,107,53,0.45); }
+  @media (max-width: 640px) {
+    .ans-grid { grid-template-columns: 1fr; }
+    .hero-img { width: calc(var(--hero-sz) * 0.72); height: calc(var(--hero-sz) * 0.72); }
+  }`;
+
+  if (minifyForExport) rawCss = minifyCss(rawCss);
+
+  const gameScript = `
+const _A = ${safePoolJson};
+function _unpack(v) {
+  if (typeof v === 'string' && v.length > 4 && v.slice(0, 3) === '__A' && v.slice(-2) === '__') {
+    var idx = Number(v.slice(3, -2));
+    if (!isNaN(idx) && _A[idx] !== undefined) return _A[idx];
+  }
+  if (Array.isArray(v)) return v.map(_unpack);
+  if (v && typeof v === 'object') {
+    for (var k in v) v[k] = _unpack(v[k]);
+  }
+  return v;
+}
+const CFG = _unpack(${safeCfgJson});
+const L = ${safeLangJson};
+const INIT_PREVIEW_MODE = ${initModeJson};
+const BG_PRESETS = {
+  cozy: 'linear-gradient(180deg, #fff3e0 0%, #ffe0b2 55%, #d7ccc8 100%)',
+  bakery: 'linear-gradient(180deg, #fce4ec 0%, #f8bbd0 55%, #f3e5f5 100%)',
+  space: 'linear-gradient(180deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%)',
+  jungle: 'linear-gradient(180deg, #d8f3dc 0%, #95d5b2 55%, #52b788 100%)'
+};
+
+let audioCtx = null;
+let soundOn = CFG.optSfx !== false;
+let bgmAudio = null;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playTone(freq, dur, type, vol, delay) {
+  if (!soundOn) return;
+  ensureAudio();
+  if (!audioCtx) return;
+  var t = audioCtx.currentTime + (delay || 0);
+  var osc = audioCtx.createOscillator();
+  var gain = audioCtx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.setValueAtTime(freq, t);
+  gain.gain.setValueAtTime(vol || 0.14, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(t);
+  osc.stop(t + dur);
+}
+
+function sfxCorrect() { playTone(523, 0.12, 'triangle', 0.16, 0); playTone(659, 0.12, 'triangle', 0.16, 0.09); playTone(784, 0.22, 'triangle', 0.18, 0.18); }
+function sfxWrong() { playTone(220, 0.18, 'sawtooth', 0.12, 0); playTone(165, 0.28, 'sawtooth', 0.12, 0.14); }
+function sfxShop() { playTone(880, 0.08, 'sine', 0.14, 0); playTone(1174, 0.18, 'sine', 0.16, 0.08); }
+function sfxMove() { playTone(360, 0.09, 'sine', 0.09, 0); playTone(480, 0.1, 'sine', 0.09, 0.06); }
+function sfxWin() { [523,659,784,1046].forEach(function(f,i){ playTone(f, 0.2, 'triangle', 0.16, i*0.11); }); }
+
+function toggleAudio() {
+  soundOn = !soundOn;
+  document.getElementById('muteBtn').textContent = soundOn ? '🔊' : '🔇';
+  if (bgmAudio) {
+    if (soundOn) bgmAudio.play().catch(function(){});
+    else bgmAudio.pause();
+  }
+}
+
+let G = {};
+let mainTick = null;
+
+function initGameData(retryOnly) {
+  var baseQ = (retryOnly && G.wrongPool && G.wrongPool.length) ? G.wrongPool.slice() : (CFG.questions || []).slice();
+  var qList = CFG.optShuffleQ ? shuffle(baseQ) : baseQ;
+  var foods = (CFG.foods || []).map(function(f, idx) {
+    return Object.assign({}, f, { unlocked: f.unlocked || idx === 0, stock: 0, level: 1 });
+  });
+
+  G = {
+    running: true,
+    retryMode: !!retryOnly,
+    coins: Number(CFG.startCoins) || 0,
+    totalCoins: Number(CFG.startCoins) || 0,
+    score: 0,
+    streak: 0,
+    bestStreak: 0,
+    lives: Number(CFG.gameLives) || 0,
+    timeLeft: Number(CFG.gameTimer) || 0,
+    served: 0,
+    answered: 0,
+    correctCnt: 0,
+    wrongPool: [],
+    questions: qList,
+    qIdx: 0,
+    foods: foods,
+    selectedFoodId: foods[0] ? foods[0].id : null,
+    customers: [],
+    boosters: {
+      b5050: CFG.optBonus5050 ? 1 : 0,
+      freeze: CFG.optBonusFreeze ? 1 : 0,
+      shield: CFG.optBonusShield ? 1 : 0,
+      dbl: CFG.optBonusDouble ? 1 : 0
+    },
+    shieldActive: false,
+    freezeUntil: 0,
+    doubleUntil: 0,
+    quizOpen: false,
+    quizLocked: false
+  };
+}
+
+function startGame(retryOnly, silentStart) {
+  if (!silentStart) {
+    ensureAudio();
+    if (CFG.bgMusic && !bgmAudio) {
+      bgmAudio = new Audio(CFG.bgMusic);
+      bgmAudio.loop = true;
+      bgmAudio.volume = 0.35;
+    }
+    if (bgmAudio && soundOn) bgmAudio.play().catch(function(){});
+  }
+
+  initGameData(retryOnly);
+  document.getElementById('startScreen').classList.remove('active');
+  document.getElementById('endScreen').classList.remove('active');
+  document.getElementById('shopOpenBtn').style.display = CFG.optShop ? '' : 'none';
+  document.getElementById('streakPill').style.display = CFG.optStreaks ? '' : 'none';
+  document.getElementById('livesPill').style.display = CFG.gameLives > 0 ? '' : 'none';
+  document.getElementById('timerPill').style.display = CFG.gameTimer > 0 ? '' : 'none';
+
+  var slots = Math.min(4, Math.max(2, Number(CFG.customerSlots) || 3));
+  G.customers = [];
+  for (var i = 0; i < slots; i++) G.customers.push(spawnCustomer());
+
+  renderAll();
+  clearInterval(mainTick);
+  mainTick = setInterval(gameLoop, 250);
+  if (!silentStart) sfxMove();
+}
+
+function spawnCustomer() {
+  var heroes = (CFG.heroes && CFG.heroes.length) ? CFG.heroes : [{ name: 'Guest', img: '' }];
+  var hero = heroes[Math.floor(Math.random() * heroes.length)];
+  var unlocked = G.foods.filter(function(f){ return f.unlocked; });
+  var count = Math.min(2, Math.max(1, Math.random() < 0.55 ? 1 : 2));
+  var order = [];
+  for (var i = 0; i < count; i++) {
+    var f = unlocked[Math.floor(Math.random() * unlocked.length)];
+    order.push({ foodId: f.id, done: false });
+  }
+  var maxP = Number(CFG.patienceSec) || 0;
+  return {
+    uid: 'c_' + Math.random().toString(36).slice(2, 8),
+    hero: hero,
+    order: order,
+    patience: maxP,
+    maxPatience: maxP,
+    anim: 'enter'
+  };
+}
+
+function gameLoop() {
+  if (!G.running) return;
+  var now = Date.now();
+  var frozen = now < G.freezeUntil;
+
+  if (CFG.gameTimer > 0 && !frozen) {
+    G.timeLeft = Math.max(0, G.timeLeft - 0.25);
+    if (G.timeLeft <= 0) { finishGame(); return; }
+  }
+
+  if (CFG.patienceSec > 0 && !frozen && !G.quizOpen) {
+    var changed = false;
+    G.customers.forEach(function(c, idx) {
+      c.patience -= 0.25;
+      if (c.patience <= 0) {
+        sfxWrong();
+        showToast(c.hero.name + ' ' + L.tLeft);
+        if (CFG.gameLives > 0) {
+          G.lives--;
+          if (G.lives <= 0) { finishGame(); return; }
+        }
+        G.customers[idx] = spawnCustomer();
+        changed = true;
+      }
+    });
+    if (changed) renderCustomers();
+    else updatePatienceBars();
+  }
+  updateHUD();
+}
+
+function renderAll() {
+  updateHUD();
+  renderCustomers();
+  renderTray();
+}
+
+function updateHUD() {
+  document.getElementById('hudCoins').textContent = G.coins;
+  document.getElementById('hudScore').textContent = G.score;
+  document.getElementById('hudStreak').textContent = G.streak;
+  document.getElementById('hudLives').textContent = G.lives;
+  var sec = Math.ceil(G.timeLeft);
+  document.getElementById('hudTimer').textContent = Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0');
+
+  var dblOn = Date.now() < G.doubleUntil;
+  document.getElementById('coinPill').classList.toggle('double-on', dblOn);
+
+  var fBtn = document.getElementById('hudFreezeBtn');
+  fBtn.style.display = (CFG.optBonusFreeze && G.boosters.freeze > 0) ? '' : 'none';
+  document.getElementById('cntFreeze').textContent = G.boosters.freeze;
+
+  var dBtn = document.getElementById('hudDoubleBtn');
+  dBtn.style.display = (CFG.optBonusDouble && G.boosters.dbl > 0) ? '' : 'none';
+  document.getElementById('cntDouble').textContent = G.boosters.dbl;
+}
+
+function renderHeroVisual(hero) {
+  if (hero.sprite && hero.sprite.frames > 1) {
+    var sp = hero.sprite;
+    return '<div class="hero-img hero-sprite" data-cols="' + sp.cols + '" data-rows="' + sp.rows + '" data-frames="' + sp.frames + '" data-fps="' + (sp.fps || 8) + '" style="background-image:url(\'' + hero.img + '\');background-size:' + (sp.cols * 100) + '% ' + (sp.rows * 100) + '%;background-position:0% 0%;"></div>';
+  }
+  return '<img class="hero-img" src="' + hero.img + '" alt="">';
+}
+
+(function startSpriteTicker() {
+  function tick(ts) {
+    var nodes = document.querySelectorAll('.hero-sprite');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var cols = Number(el.dataset.cols) || 1;
+      var rows = Number(el.dataset.rows) || 1;
+      var frames = Number(el.dataset.frames) || 1;
+      var fps = Number(el.dataset.fps) || 8;
+      var idx = Math.floor((ts / 1000) * fps) % frames;
+      var c = idx % cols;
+      var r = Math.floor(idx / cols);
+      var xPct = cols > 1 ? (c / (cols - 1)) * 100 : 0;
+      var yPct = rows > 1 ? (r / (rows - 1)) * 100 : 0;
+      el.style.backgroundPosition = xPct + '% ' + yPct + '%';
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
+function renderCustomers() {
+  var row = document.getElementById('customersRow');
+  row.innerHTML = '';
+  G.customers.forEach(function(c, cIdx) {
+    var slot = document.createElement('div');
+    slot.className = 'customer-slot ' + (c.anim || '');
+    c.anim = '';
+    slot.onclick = function() { feedCustomerWithSelected(cIdx); };
+
+    var itemsHtml = c.order.map(function(o, oIdx) {
+      if (o.done) return '';
+      var food = G.foods.find(function(f){ return f.id === o.foodId; });
+      if (!food) return '';
+      var hasStock = food.stock > 0;
+      return '<div class="order-chip ' + (hasStock ? 'can-serve' : '') + '" onclick="event.stopPropagation(); serveExact(' + cIdx + ', ' + oIdx + ')">' +
+        '<img src="' + food.img + '" alt=""><span>' + escapeHtml(food.name) + '</span></div>';
+    }).join('');
+
+    var pBar = c.maxPatience > 0
+      ? '<div class="patience-bar"><div class="patience-fill" id="pbar_' + c.uid + '" style="width:' + ((c.patience/c.maxPatience)*100) + '%"></div></div>'
+      : '';
+
+    slot.innerHTML =
+      '<div class="order-bubble"><div class="order-items">' + itemsHtml + '</div>' + pBar + '</div>' +
+      '<div class="hero-name">' + escapeHtml(c.hero.name) + '</div>' +
+      renderHeroVisual(c.hero);
+    row.appendChild(slot);
+  });
+}
+
+function updatePatienceBars() {
+  G.customers.forEach(function(c) {
+    var el = document.getElementById('pbar_' + c.uid);
+    if (!el || !c.maxPatience) return;
+    var pct = Math.max(0, (c.patience / c.maxPatience) * 100);
+    el.style.width = pct + '%';
+    el.style.background = pct < 30 ? '#e63946' : (pct < 60 ? '#ffb703' : '#2ec4b6');
+  });
+}
+
+function renderTray() {
+  var row = document.getElementById('trayRow');
+  row.innerHTML = '';
+  G.foods.filter(function(f){ return f.unlocked; }).forEach(function(f) {
+    var div = document.createElement('div');
+    div.className = 'plate' + (G.selectedFoodId === f.id ? ' selected' : '') + (f.stock <= 0 ? ' empty' : '');
+    div.onclick = function() { G.selectedFoodId = f.id; renderTray(); };
+    div.innerHTML =
+      '<img src="' + f.img + '" alt="">' +
+      '<div class="plate-info">' +
+        '<div class="plate-name">' + escapeHtml(f.name) + '</div>' +
+        '<div class="plate-stock">' + escapeHtml(L.stock) + ': ' + f.stock + '</div>' +
+      '</div>';
+    row.appendChild(div);
+  });
+  var hasAnyFood = G.foods.some(function(f){ return f.unlocked && f.stock > 0; });
+  var qBtn = document.getElementById('quizOpenBtn');
+  if (qBtn) qBtn.classList.toggle('need-restock', !hasAnyFood);
+}
+
+function feedCustomerWithSelected(cIdx) {
+  var c = G.customers[cIdx];
+  var oIdx = c.order.findIndex(function(o){ return !o.done && o.foodId === G.selectedFoodId; });
+  if (oIdx >= 0) serveExact(cIdx, oIdx);
+  else showToast(L.tPickDish);
+}
+
+function serveExact(cIdx, oIdx) {
+  var c = G.customers[cIdx];
+  var ord = c.order[oIdx];
+  if (!ord || ord.done) return;
+  var food = G.foods.find(function(f){ return f.id === ord.foodId; });
+  if (!food || food.stock <= 0) {
+    showToast(L.tOutOfStock);
+    return;
+  }
+  food.stock--;
+  ord.done = true;
+  var mult = Date.now() < G.doubleUntil ? 2 : 1;
+  var earned = Math.round(food.reward * food.level * mult);
+  G.coins += earned;
+  G.totalCoins += earned;
+  G.score += Number(CFG.pointsPerServe) || 20;
+  sfxShop();
+
+  if (c.order.every(function(o){ return o.done; })) {
+    G.served++;
+    c.anim = 'happy';
+    showToast('😋 ' + c.hero.name + ' ' + L.tHappy + ' +' + earned + ' ' + (CFG.coinName || L.defCoin));
+    renderAll();
+    setTimeout(function() {
+      if (!G.running) return;
+      G.customers[cIdx] = spawnCustomer();
+      sfxMove();
+      renderAll();
+    }, 420);
+  } else {
+    renderAll();
+  }
+}
+
+function openQuiz() {
+  if (!G.questions.length) { showToast(L.tNoQ); return; }
+  G.quizOpen = true;
+  G.quizLocked = false;
+  document.getElementById('quizModal').classList.add('open');
+  renderCurrentQuestion();
+}
+
+function closeQuiz() {
+  G.quizOpen = false;
+  document.getElementById('quizModal').classList.remove('open');
+}
+
+function renderCurrentQuestion() {
+  if (G.qIdx >= G.questions.length) {
+    G.qIdx = 0;
+    if (CFG.optShuffleQ) G.questions = shuffle(G.questions);
+  }
+  var item = G.questions[G.qIdx];
+  document.getElementById('quizHeader').textContent = G.retryMode ? L.quizRetry : L.quizTitle;
+  document.getElementById('quizQuestion').textContent = item.q;
+
+  var opts = shuffle([{ text: item.a, ok: true }].concat((item.d || []).slice(0, 3).map(function(x){ return { text: x, ok: false }; })));
+  var grid = document.getElementById('quizAnswers');
+  grid.innerHTML = '';
+  opts.forEach(function(o, i) {
+    var btn = document.createElement('button');
+    btn.className = 'ans-btn c' + (i % 4);
+    btn.textContent = o.text;
+    btn.dataset.ok = o.ok ? '1' : '0';
+    btn.onclick = function() { handleAnswer(btn, o.ok, item); };
+    grid.appendChild(btn);
+  });
+
+  renderQuizBoosters();
+}
+
+function renderQuizBoosters() {
+  var bar = document.getElementById('quizBoosters');
+  bar.innerHTML = '';
+  if (CFG.optBonus5050) {
+    var b = document.createElement('button');
+    b.className = 'booster-btn';
+    b.disabled = G.boosters.b5050 <= 0;
+    b.textContent = L.b5050 + ' (' + G.boosters.b5050 + ')';
+    b.onclick = use5050;
+    bar.appendChild(b);
+  }
+  if (CFG.optBonusShield) {
+    var bs = document.createElement('button');
+    bs.className = 'booster-btn' + (G.shieldActive ? ' active-shield' : '');
+    bs.disabled = G.boosters.shield <= 0 && !G.shieldActive;
+    bs.textContent = G.shieldActive ? L.bShieldOn : (L.bShield + ' (' + G.boosters.shield + ')');
+    bs.onclick = function() {
+      if (G.shieldActive || G.boosters.shield <= 0) return;
+      G.boosters.shield--;
+      G.shieldActive = true;
+      sfxMove();
+      renderQuizBoosters();
+    };
+    bar.appendChild(bs);
+  }
+}
+
+function use5050() {
+  if (G.boosters.b5050 <= 0 || G.quizLocked) return;
+  var wrongs = Array.from(document.querySelectorAll('#quizAnswers .ans-btn[data-ok="0"]:not(.hidden-opt)'));
+  if (!wrongs.length) return;
+  G.boosters.b5050--;
+  shuffle(wrongs).slice(0, Math.max(1, Math.floor(wrongs.length / 2))).forEach(function(el){ el.classList.add('hidden-opt'); });
+  sfxMove();
+  renderQuizBoosters();
+}
+
+function useFreeze() {
+  if (G.boosters.freeze <= 0) return;
+  G.boosters.freeze--;
+  G.freezeUntil = Date.now() + 15000;
+  sfxMove();
+  showToast(L.tFreezeOn);
+  updateHUD();
+}
+
+function useDouble() {
+  if (G.boosters.dbl <= 0) return;
+  G.boosters.dbl--;
+  G.doubleUntil = Date.now() + 30000;
+  sfxShop();
+  showToast(L.tDoubleOn);
+  updateHUD();
+}
+
+function handleAnswer(btn, isOk, item) {
+  if (G.quizLocked) return;
+  G.quizLocked = true;
+  G.answered++;
+
+  if (isOk) {
+    btn.classList.add('correct');
+    sfxCorrect();
+    G.correctCnt++;
+    G.streak++;
+    if (G.streak > G.bestStreak) G.bestStreak = G.streak;
+
+    var streakMult = (CFG.optStreaks && G.streak >= 3) ? (1 + Math.min(1, (G.streak - 2) * 0.25)) : 1;
+    var dblMult = Date.now() < G.doubleUntil ? 2 : 1;
+    var gain = Math.round((Number(CFG.coinsPerQ) || 20) * streakMult * dblMult);
+    G.coins += gain;
+    G.totalCoins += gain;
+    G.score += 10;
+
+    G.foods.filter(function(f){ return f.unlocked; }).forEach(function(f){ f.stock++; });
+    showToast(L.tCorrect + ' +' + gain + ' ' + (CFG.coinName || L.defCoin) + ' ' + L.tPlusFood);
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('#quizAnswers .ans-btn[data-ok="1"]').forEach(function(el){ el.classList.add('correct'); });
+    sfxWrong();
+
+    if (!G.wrongPool.some(function(w){ return w.q === item.q; })) G.wrongPool.push(item);
+
+    if (G.shieldActive) {
+      G.shieldActive = false;
+      showToast(L.tShieldSaved);
+    } else {
+      G.streak = 0;
+      if (CFG.gameLives > 0) {
+        G.lives--;
+        if (G.lives <= 0) {
+          setTimeout(function() { closeQuiz(); finishGame(); }, 750);
+          return;
+        }
+      }
+      showToast(L.tWrong);
+    }
+  }
+
+  G.qIdx++;
+  renderAll();
+  setTimeout(function() {
+    if (!G.running) return;
+    if (G.retryMode && G.qIdx >= G.questions.length) {
+      closeQuiz();
+      finishGame();
+      return;
+    }
+    G.quizLocked = false;
+    if (G.quizOpen) renderCurrentQuestion();
+  }, 850);
+}
+
+function openShop() {
+  document.getElementById('shopModal').classList.add('open');
+  renderShop();
+}
+function closeShop() {
+  document.getElementById('shopModal').classList.remove('open');
+}
+
+function renderShop() {
+  document.getElementById('shopCoins').textContent = G.coins;
+  var fGrid = document.getElementById('shopFoodGrid');
+  fGrid.innerHTML = '';
+
+  G.foods.forEach(function(f, idx) {
+    var card = document.createElement('div');
+    card.className = 'shop-item';
+    if (!f.unlocked) {
+      card.innerHTML =
+        '<img src="' + f.img + '" alt="">' +
+        '<h4>' + escapeHtml(f.name) + '</h4>' +
+        '<small>' + escapeHtml(L.profit) + ': +' + f.reward + '</small>' +
+        '<button class="gbtn gbtn-pri gbtn-sm" ' + (G.coins < f.cost ? 'disabled style="opacity:.5"' : '') + ' onclick="buyUnlockFood(' + idx + ')">' + escapeHtml(L.unlock) + ' (' + f.cost + ')</button>';
+    } else {
+      var upgCost = Math.max(60, Math.round((f.cost || 60) * f.level * 1.6));
+      card.innerHTML =
+        '<img src="' + f.img + '" alt="">' +
+        '<h4>' + escapeHtml(f.name) + ' <span style="color:var(--pri)">' + escapeHtml(L.lvl) + f.level + '</span></h4>' +
+        '<small>' + escapeHtml(L.stock) + ': ' + f.stock + ' • ' + escapeHtml(L.profit) + ': +' + Math.round(f.reward * f.level) + '</small>' +
+        '<button class="gbtn gbtn-warn gbtn-sm" ' + (G.coins < upgCost ? 'disabled style="opacity:.5"' : '') + ' onclick="buyUpgrade(' + idx + ', ' + upgCost + ')">⬆ ' + escapeHtml(L.profit) + ' (' + upgCost + ')</button>';
+    }
+    fGrid.appendChild(card);
+  });
+
+  var bGrid = document.getElementById('shopBoostGrid');
+  bGrid.innerHTML = '';
+  var boosts = [
+    { key: 'b5050', on: CFG.optBonus5050, name: L.b5050, price: 50, desc: L.b5050Desc },
+    { key: 'freeze', on: CFG.optBonusFreeze, name: L.bFreeze, price: 65, desc: L.bFreezeDesc },
+    { key: 'shield', on: CFG.optBonusShield, name: L.bShield, price: 55, desc: L.bShieldDesc },
+    { key: 'dbl', on: CFG.optBonusDouble, name: L.bDouble, price: 90, desc: L.bDoubleDesc }
+  ].filter(function(b){ return b.on; });
+
+  document.getElementById('shopBoostTitle').style.display = boosts.length ? '' : 'none';
+  boosts.forEach(function(b) {
+    var card = document.createElement('div');
+    card.className = 'shop-item';
+    card.innerHTML =
+      '<h4>' + escapeHtml(b.name) + '</h4>' +
+      '<small>' + escapeHtml(b.desc) + ' (' + escapeHtml(L.owned) + ': ' + G.boosters[b.key] + ')</small>' +
+      '<button class="gbtn gbtn-sm" ' + (G.coins < b.price ? 'disabled style="opacity:.5"' : '') + ' onclick="buyBooster(\'' + b.key + '\', ' + b.price + ')">' + escapeHtml(L.buy) + ' (' + b.price + ')</button>';
+    bGrid.appendChild(card);
+  });
+}
+
+function buyUnlockFood(idx) {
+  var f = G.foods[idx];
+  if (G.coins < f.cost) return;
+  G.coins -= f.cost;
+  f.unlocked = true;
+  sfxShop();
+  renderShop();
+  renderAll();
+}
+function buyUpgrade(idx, cost) {
+  if (G.coins < cost) return;
+  G.coins -= cost;
+  G.foods[idx].level++;
+  sfxShop();
+  renderShop();
+  renderAll();
+}
+function buyBooster(key, price) {
+  if (G.coins < price) return;
+  G.coins -= price;
+  G.boosters[key]++;
+  sfxShop();
+  renderShop();
+  updateHUD();
+}
+
+function finishGame(isPreviewDemo) {
+  G.running = false;
+  clearInterval(mainTick);
+  closeQuiz();
+  closeShop();
+  if (!isPreviewDemo) sfxWin();
+
+  var useDemo = isPreviewDemo && (!G.answered && !G.served && !G.score);
+  var scoreVal = useDemo ? 240 : (G.score || 0);
+  var coinsVal = useDemo ? 185 : (G.totalCoins || 0);
+  var servedVal = useDemo ? 8 : (G.served || 0);
+  var acc = useDemo ? 92 : (G.answered > 0 ? Math.round((G.correctCnt / G.answered) * 100) : 100);
+
+  document.getElementById('stScore').textContent = scoreVal;
+  document.getElementById('stCoins').textContent = coinsVal;
+  document.getElementById('stServed').textContent = servedVal;
+  document.getElementById('stAcc').textContent = acc + '%';
+
+  var retryBtn = document.getElementById('retryErrBtn');
+  retryBtn.style.display = (CFG.optRetryErrors && (useDemo || (G.wrongPool && G.wrongPool.length > 0))) ? '' : 'none';
+  document.getElementById('startScreen').classList.remove('active');
+  document.getElementById('endScreen').classList.add('active');
+
+  if (!isPreviewDemo) {
+    try { window.parent.postMessage({ type: 'gameScore', score: scoreVal, coins: coinsVal, accuracy: acc }, '*'); } catch (e) {}
+  }
+}
+
+function applyPreviewMode(mode) {
+  if (mode === 'start') {
+    G.running = false;
+    clearInterval(mainTick);
+    closeQuiz();
+    closeShop();
+    document.getElementById('endScreen').classList.remove('active');
+    document.getElementById('startScreen').classList.add('active');
+  } else if (mode === 'game') {
+    if (!G.customers || !G.customers.length) {
+      startGame(false, true);
+    } else {
+      document.getElementById('startScreen').classList.remove('active');
+      document.getElementById('endScreen').classList.remove('active');
+      G.running = true;
+      clearInterval(mainTick);
+      mainTick = setInterval(gameLoop, 250);
+    }
+  } else if (mode === 'end') {
+    finishGame(true);
+  }
+}
+
+function applyLiveConfig(newCfg) {
+  if (newCfg && newCfg !== CFG) Object.assign(CFG, newCfg);
+  var root = document.documentElement.style;
+  var heroPx = Math.max(60, Math.min(260, Number(CFG.heroSize) || 140));
+  var heroX = Math.max(-160, Math.min(160, Number(CFG.heroOffsetX) || 0));
+  var heroY = Math.max(-160, Math.min(160, Number(CFG.heroOffsetY) || 0));
+  var counterPct = Math.max(10, Math.min(40, Number(CFG.counterHeightPct) || 22));
+
+  root.setProperty('--font', CFG.fontFamily || "'Fredoka', 'Nunito', sans-serif");
+  root.setProperty('--fs', (Number(CFG.fontSize) || 16) + 'px');
+  root.setProperty('--ts', (Number(CFG.titleSize) || 34) + 'px');
+  root.setProperty('--txt', CFG.colorText || '#2b2d42');
+  root.setProperty('--pri', CFG.colorPrimary || '#ff6b35');
+  root.setProperty('--btn', CFG.colorBtn || '#00b4d8');
+  root.setProperty('--cnt', CFG.colorCounter || '#8d5524');
+  root.setProperty('--hero-sz', heroPx + 'px');
+  root.setProperty('--hero-x', heroX + 'px');
+  root.setProperty('--hero-y', heroY + 'px');
+  root.setProperty('--counter-h', counterPct + 'vh');
+  root.setProperty('--hero-overlap', Math.round(heroPx * 0.14) + 'px');
+
+  root.setProperty('--start-font', CFG.startFont || CFG.fontFamily || "'Fredoka', 'Nunito', sans-serif");
+  root.setProperty('--start-ts', (Number(CFG.startTitleSize) || 36) + 'px');
+  root.setProperty('--start-ds', (Number(CFG.startDescSize) || 17) + 'px');
+  root.setProperty('--start-tc', CFG.startTitleColor || CFG.colorPrimary || '#ff6b35');
+  root.setProperty('--start-dc', CFG.startTextColor || CFG.colorText || '#2b2d42');
+  root.setProperty('--start-bc', CFG.startBtnColor || CFG.colorPrimary || '#ff6b35');
+
+  root.setProperty('--end-font', CFG.endFont || CFG.fontFamily || "'Fredoka', 'Nunito', sans-serif");
+  root.setProperty('--end-ts', (Number(CFG.endTitleSize) || 36) + 'px');
+  root.setProperty('--end-ds', (Number(CFG.endDescSize) || 17) + 'px');
+  root.setProperty('--end-tc', CFG.endTitleColor || CFG.colorPrimary || '#ff6b35');
+  root.setProperty('--end-dc', CFG.endTextColor || CFG.colorText || '#2b2d42');
+  root.setProperty('--end-bc', CFG.endBtnColor || CFG.colorPrimary || '#ff6b35');
+
+  var hasBg = !!CFG.bgImage;
+  document.body.style.background = hasBg
+    ? 'url("' + CFG.bgImage + '") center bottom / 100% 100% no-repeat'
+    : (BG_PRESETS[CFG.bgPreset] || BG_PRESETS.cozy);
+  var cntEl = document.getElementById('cafeCounter');
+  if (cntEl) {
+    cntEl.style.background = hasBg
+      ? 'linear-gradient(180deg, rgba(0,0,0,0.04) 0%, rgba(0,0,0,0.22) 100%)'
+      : 'linear-gradient(180deg, var(--cnt) 0%, #5c3718 100%)';
+    cntEl.style.borderTop = hasBg ? 'none' : '8px solid rgba(255,255,255,0.35)';
+    cntEl.style.boxShadow = hasBg ? 'none' : '0 -8px 24px rgba(0,0,0,0.22)';
+  }
+
+  var sScr = document.getElementById('startScreen');
+  sScr.style.background = CFG.startBgImage
+    ? 'url("' + CFG.startBgImage + '") center / cover no-repeat'
+    : (CFG.startBgColor || '#ff9f1c');
+  document.getElementById('startCardTitle').textContent = CFG.startTitle || L.defStartTitle;
+  document.getElementById('startCardDesc').textContent = CFG.startDesc || L.defStartDesc;
+  document.getElementById('startCardBtn').textContent = '▶ ' + (CFG.startBtnText || L.defStartBtn);
+  var sImg = document.getElementById('startCardImg');
+  sImg.src = CFG.startImage || '';
+  sImg.style.display = CFG.startImage ? '' : 'none';
+
+  var eScr = document.getElementById('endScreen');
+  eScr.style.background = CFG.endBgImage
+    ? 'url("' + CFG.endBgImage + '") center / cover no-repeat'
+    : (CFG.endBgColor || '#2ec4b6');
+  document.getElementById('endCardTitle').textContent = CFG.endTitle || L.defEndTitle;
+  document.getElementById('endCardDesc').textContent = CFG.endDesc || L.defEndDesc;
+  document.getElementById('endCardBtn').textContent = '↻ ' + (CFG.endBtnText || L.defEndBtn);
+  document.getElementById('stCoinLabel').textContent = CFG.coinName || L.defCoin;
+  var eImg = document.getElementById('endCardImg');
+  eImg.src = CFG.endImage || '';
+  eImg.style.display = CFG.endImage ? '' : 'none';
+
+  if (CFG.coinImg) {
+    var hCoin = document.getElementById('hudCoinImg');
+    var sCoin = document.getElementById('shopCoinImg');
+    if (hCoin) hCoin.src = CFG.coinImg;
+    if (sCoin) sCoin.src = CFG.coinImg;
+  }
+}
+
+window.addEventListener('message', function(ev) {
+  var msg = ev.data;
+  if (!msg || typeof msg !== 'object') return;
+  if (msg.type === 'cafeSetMode') {
+    applyPreviewMode(msg.mode);
+  } else if (msg.type === 'cafeLiveUpdate') {
+    applyLiveConfig(msg.cfg || {});
+    if (msg.mode) applyPreviewMode(msg.mode);
+  }
+});
+
+applyLiveConfig(CFG);
+if (INIT_PREVIEW_MODE) applyPreviewMode(INIT_PREVIEW_MODE);
+
+let toastTimer = null;
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.classList.remove('show'); }, 2200);
+}
+
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]); });
+}`;
+
+  const cleanJs = minifyForExport
+    ? gameScript.replace(/^\s+/gm, '').replace(/\n+/g, '\n').trim()
+    : gameScript;
+
+  const html = `<!DOCTYPE html>
+<html lang="${langCode}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeHtml(cfg.startTitle || L.defStartTitle)}</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff6b35'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='36'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Fredoka:wght@500;600;700&family=Montserrat:wght@600;700;800&family=Nunito:wght@600;700;800;900&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>${rawCss}</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<section class="screen active" id="startScreen">
+  <div class="screen-card">
+    <img class="screen-img" id="startCardImg" src="" style="display:none" alt="">
+    <h1 id="startCardTitle"></h1>
+    <p id="startCardDesc"></p>
+    <button class="gbtn" id="startCardBtn" onclick="startGame(false)"></button>
+  </div>
+</section>
+<header class="hud">
+  <div class="hud-group">
+    <div class="pill" id="coinPill"><img id="hudCoinImg" src="" alt=""><span id="hudCoins">0</span></div>
+    <div class="pill">⭐ <span id="hudScore">0</span></div>
+    <div class="pill streak" id="streakPill" style="display:none">🔥 x<span id="hudStreak">0</span></div>
+    <div class="pill" id="livesPill" style="display:none">❤️ <span id="hudLives">3</span></div>
+    <div class="pill" id="timerPill" style="display:none">⏱ <span id="hudTimer">0:00</span></div>
+  </div>
+  <div class="hud-group">
+    <button class="gbtn gbtn-warn gbtn-sm" id="shopOpenBtn" onclick="openShop()">${escapeHtml(L.shopBtn)}</button>
+    <button class="gbtn gbtn-sm" id="muteBtn" onclick="toggleAudio()">🔊</button>
+    <button class="gbtn gbtn-danger gbtn-sm" onclick="finishGame()">${escapeHtml(L.finishBtn)}</button>
+  </div>
+</header>
+<main class="cafe-stage">
+  <div class="customers-row" id="customersRow"></div>
+  <div class="counter" id="cafeCounter">
+    <div class="tray-row" id="trayRow"></div>
+    <div class="action-bar">
+      <button class="gbtn gbtn-pri" id="quizOpenBtn" onclick="openQuiz()">${escapeHtml(L.quizBtn)}</button>
+      <button class="gbtn gbtn-ok gbtn-sm" id="hudFreezeBtn" style="display:none" onclick="useFreeze()">${escapeHtml(L.freezeBtn)} (<span id="cntFreeze">1</span>)</button>
+      <button class="gbtn gbtn-warn gbtn-sm" id="hudDoubleBtn" style="display:none" onclick="useDouble()">${escapeHtml(L.doubleBtn)} (<span id="cntDouble">1</span>)</button>
+    </div>
+  </div>
+</main>
+<div class="overlay" id="quizModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="quizHeader">${escapeHtml(L.quizTitle)}</h2>
+      <button class="gbtn gbtn-danger gbtn-sm" onclick="closeQuiz()">✕</button>
+    </div>
+    <div class="q-box" id="quizQuestion"></div>
+    <div class="ans-grid" id="quizAnswers"></div>
+    <div class="booster-bar" id="quizBoosters"></div>
+  </div>
+</div>
+<div class="overlay" id="shopModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>${escapeHtml(L.shopTitle)}</h2>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="pill"><img id="shopCoinImg" src="" alt=""><span id="shopCoins">0</span></div>
+        <button class="gbtn gbtn-danger gbtn-sm" onclick="closeShop()">✕</button>
+      </div>
+    </div>
+    <h3 style="margin-bottom:8px;font-size:15px;">${escapeHtml(L.shopFood)}</h3>
+    <div class="shop-grid" id="shopFoodGrid"></div>
+    <h3 style="margin-bottom:8px;font-size:15px;" id="shopBoostTitle">${escapeHtml(L.shopBoost)}</h3>
+    <div class="shop-grid" id="shopBoostGrid"></div>
+  </div>
+</div>
+<section class="screen" id="endScreen">
+  <div class="screen-card">
+    <img class="screen-img" id="endCardImg" src="" style="display:none" alt="">
+    <h1 id="endCardTitle"></h1>
+    <p id="endCardDesc"></p>
+    <div class="stats-grid">
+      <div class="stat-box"><b id="stScore">0</b><span>${escapeHtml(L.stScore)}</span></div>
+      <div class="stat-box"><b id="stCoins">0</b><span id="stCoinLabel"></span></div>
+      <div class="stat-box"><b id="stServed">0</b><span>${escapeHtml(L.stServed)}</span></div>
+      <div class="stat-box"><b id="stAcc">100%</b><span>${escapeHtml(L.stAcc)}</span></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="gbtn gbtn-warn" id="retryErrBtn" style="display:none" onclick="startGame(true)">${escapeHtml(L.retryBtn)}</button>
+      <button class="gbtn" id="endCardBtn" onclick="startGame(false)"></button>
+    </div>
+  </div>
+</section>
+<script>${cleanJs}<\/script>
+</body>
+</html>`;
+  return html;
+}
+
+// ===== ИНИЦИАЛИЗАЦИЯ РЕДАКТОРА =====
+populateForm();
+refreshPreview();
+</script>
+</body>
+</html>
