@@ -918,7 +918,7 @@
 
 <footer class="copyright-bar">
   <span>© Да! Доступный Английский! — Только для личного педагогического использования. Перепродажа и передача третьим лицам запрещены.</span>
-  <span>CAFE HTML Editor v2.1 (GitHub &le;25MB Optimizer)</span>
+  <span>CAFE HTML Editor v2.2 (GitHub &le;25MB • JSON Fix)</span>
 </footer>
 
 <!-- GENIALLY MODAL -->
@@ -1006,7 +1006,7 @@ function fmtSize(bytes) {
 
 // ===== ВСТРОЕННЫЕ SVG-АССЕТЫ ПО УМОЛЧАНИЮ =====
 function svgToUri(svg) {
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim()).replace(/'/g, '%27');
 }
 
 const DEFAULT_COIN_SVG = svgToUri(`
@@ -2321,10 +2321,10 @@ function renderTemplateList() {
 function applyTemplate(idx) {
   const list = getSavedTemplates();
   if (!list[idx]) return;
-  const keepQuestions = state.questions;
-  state = Object.assign(createDefaultState(), list[idx].data, { questions: keepQuestions });
+  state = normalizeLoadedState(list[idx].data, true);
   populateForm();
   refreshPreview(true);
+  edToast('✅ Шаблон применён!');
 }
 
 function deleteTemplate(idx) {
@@ -2340,20 +2340,74 @@ function exportTemplateJSON() {
   downloadBlob(JSON.stringify(snap), name.replace(/\s+/g, '_') + '.json', 'application/json');
 }
 
+function normalizeLoadedState(raw, keepCurrentQuestions) {
+  const defs = createDefaultState();
+  const merged = Object.assign({}, defs, raw || {});
+  if (keepCurrentQuestions) {
+    merged.questions = state.questions;
+  } else if (!Array.isArray(merged.questions)) {
+    merged.questions = defs.questions;
+  } else {
+    merged.questions = merged.questions
+      .filter(x => x && typeof x === 'object' && x.q && x.a)
+      .map(x => ({ q: String(x.q), a: String(x.a), d: Array.isArray(x.d) ? x.d.map(String) : ['Вариант 2', 'Вариант 3'] }));
+  }
+
+  if (!Array.isArray(merged.heroes) || !merged.heroes.length) {
+    merged.heroes = defs.heroes;
+  } else {
+    merged.heroes = merged.heroes.slice(0, 10).map((h, i) => ({
+      id: (h && h.id) || ('h_' + Date.now() + '_' + i),
+      name: (h && h.name) ? String(h.name) : ('Герой ' + (i + 1)),
+      img: (h && h.img) ? String(h.img) : defs.heroes[i % defs.heroes.length].img,
+      sprite: (h && h.sprite) ? h.sprite : null
+    }));
+  }
+
+  if (!Array.isArray(merged.foods) || !merged.foods.length) {
+    merged.foods = defs.foods;
+  } else {
+    merged.foods = merged.foods.map((f, i) => ({
+      id: (f && f.id) || ('f_' + Date.now() + '_' + i),
+      name: (f && f.name !== undefined) ? String(f.name) : ('Блюдо ' + (i + 1)),
+      img: (f && f.img) ? String(f.img) : defs.foods[i % defs.foods.length].img,
+      cost: Math.max(0, Number(f && f.cost) || 0),
+      reward: Math.max(1, Number(f && f.reward) || 15),
+      unlocked: !!(f && f.unlocked)
+    }));
+    if (!merged.foods.some(f => f.unlocked)) merged.foods[0].unlocked = true;
+  }
+
+  // Наследуем цвета старых версий JSON для Старта и Финала, если их не было в файле
+  if (raw && !raw.startTitleColor && raw.colorPrimary) merged.startTitleColor = raw.colorPrimary;
+  if (raw && !raw.endTitleColor && raw.colorPrimary) merged.endTitleColor = raw.colorPrimary;
+  if (raw && !raw.startTextColor && raw.colorText) merged.startTextColor = raw.colorText;
+  if (raw && !raw.endTextColor && raw.colorText) merged.endTextColor = raw.colorText;
+  if (raw && !raw.startBtnColor && raw.colorPrimary) merged.startBtnColor = raw.colorPrimary;
+  if (raw && !raw.endBtnColor && raw.colorPrimary) merged.endBtnColor = raw.colorPrimary;
+
+  return merged;
+}
+
+function parseJsonTextSafe(txt) {
+  const cleaned = String(txt || '').replace(/^\uFEFF/, '').trim();
+  return JSON.parse(cleaned);
+}
+
 function importTemplateJSON(e) {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = ev => {
     try {
-      const parsed = JSON.parse(ev.target.result);
-      const data = parsed.data || parsed;
-      const keepQuestions = state.questions;
-      state = Object.assign(createDefaultState(), data, { questions: keepQuestions });
+      const parsed = parseJsonTextSafe(ev.target.result);
+      const data = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+      state = normalizeLoadedState(data, true);
       populateForm();
       refreshPreview(true);
       edToast('✅ Шаблон применён! Вопросы сохранены.');
     } catch (err) {
+      console.error('importTemplateJSON error:', err);
       alert('Ошибка чтения файла шаблона JSON.');
     }
   };
@@ -2373,11 +2427,15 @@ function importJSON(e) {
   const reader = new FileReader();
   reader.onload = ev => {
     try {
-      const parsed = JSON.parse(ev.target.result);
-      state = Object.assign(createDefaultState(), parsed);
+      const parsed = parseJsonTextSafe(ev.target.result);
+      const isTemplate = !!(parsed && parsed.data && typeof parsed.data === 'object' && !parsed.questions);
+      const raw = isTemplate ? parsed.data : parsed;
+      state = normalizeLoadedState(raw, isTemplate);
       populateForm();
       refreshPreview(true);
+      edToast(isTemplate ? '✅ Шаблон JSON загружен (текущие вопросы сохранены)!' : '✅ Проект JSON успешно загружен!');
     } catch (err) {
+      console.error('importJSON error:', err);
       alert('Не удалось загрузить JSON. Проверьте файл.');
     }
   };
@@ -2508,11 +2566,17 @@ function buildGameHTML(cfg, initialPreviewMode, minifyForExport) {
   delete cleanCfg.bgTolerance;
   delete cleanCfg.compressPreset;
 
+  const safeJson = obj => JSON.stringify(obj)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+
   // Упаковываем ассеты без дублирования
   const { packed, pool } = packConfigAssets(cleanCfg);
-  const safePoolJson = JSON.stringify(pool).replace(/<\/script>/gi, '<\\/script>');
-  const safeCfgJson = JSON.stringify(packed).replace(/<\/script>/gi, '<\\/script>');
-  const safeLangJson = JSON.stringify(L).replace(/<\/script>/gi, '<\\/script>');
+  const safePoolJson = safeJson(pool);
+  const safeCfgJson = safeJson(packed);
+  const safeLangJson = safeJson(L);
 
   const heroPx = Math.max(60, Math.min(260, Number(cfg.heroSize) || 140));
   const heroX = Math.max(-160, Math.min(160, Number(cfg.heroOffsetX) || 0));
@@ -2960,10 +3024,15 @@ function updateHUD() {
   document.getElementById('cntDouble').textContent = G.boosters.dbl;
 }
 
+function cssUrl(u) {
+  return 'url("' + String(u || '').replace(/"/g, '%22').replace(/\\r|\\n/g, '') + '")';
+}
+
 function renderHeroVisual(hero) {
   if (hero.sprite && hero.sprite.frames > 1) {
     var sp = hero.sprite;
-    return '<div class="hero-img hero-sprite" data-cols="' + sp.cols + '" data-rows="' + sp.rows + '" data-frames="' + sp.frames + '" data-fps="' + (sp.fps || 8) + '" style="background-image:url(\'' + hero.img + '\');background-size:' + (sp.cols * 100) + '% ' + (sp.rows * 100) + '%;background-position:0% 0%;"></div>';
+    var safeUrl = String(hero.img || '').replace(/'/g, '%27').replace(/\\r|\\n/g, '');
+    return '<div class="hero-img hero-sprite" data-cols="' + sp.cols + '" data-rows="' + sp.rows + '" data-frames="' + sp.frames + '" data-fps="' + (sp.fps || 8) + '" style="background-image:url(&#39;' + safeUrl + '&#39;);background-size:' + (sp.cols * 100) + '% ' + (sp.rows * 100) + '%;background-position:0% 0%;"></div>';
   }
   return '<img class="hero-img" src="' + hero.img + '" alt="">';
 }
@@ -3289,7 +3358,7 @@ function renderShop() {
     card.innerHTML =
       '<h4>' + escapeHtml(b.name) + '</h4>' +
       '<small>' + escapeHtml(b.desc) + ' (' + escapeHtml(L.owned) + ': ' + G.boosters[b.key] + ')</small>' +
-      '<button class="gbtn gbtn-sm" ' + (G.coins < b.price ? 'disabled style="opacity:.5"' : '') + ' onclick="buyBooster(\'' + b.key + '\', ' + b.price + ')">' + escapeHtml(L.buy) + ' (' + b.price + ')</button>';
+      '<button class="gbtn gbtn-sm" ' + (G.coins < b.price ? 'disabled style="opacity:.5"' : '') + ' data-bkey="' + b.key + '" data-bprice="' + b.price + '" onclick="buyBooster(this.dataset.bkey, Number(this.dataset.bprice))">' + escapeHtml(L.buy) + ' (' + b.price + ')</button>';
     bGrid.appendChild(card);
   });
 }
@@ -3408,7 +3477,7 @@ function applyLiveConfig(newCfg) {
 
   var hasBg = !!CFG.bgImage;
   document.body.style.background = hasBg
-    ? 'url("' + CFG.bgImage + '") center bottom / 100% 100% no-repeat'
+    ? cssUrl(CFG.bgImage) + ' center bottom / 100% 100% no-repeat'
     : (BG_PRESETS[CFG.bgPreset] || BG_PRESETS.cozy);
   var cntEl = document.getElementById('cafeCounter');
   if (cntEl) {
@@ -3421,7 +3490,7 @@ function applyLiveConfig(newCfg) {
 
   var sScr = document.getElementById('startScreen');
   sScr.style.background = CFG.startBgImage
-    ? 'url("' + CFG.startBgImage + '") center / cover no-repeat'
+    ? cssUrl(CFG.startBgImage) + ' center / cover no-repeat'
     : (CFG.startBgColor || '#ff9f1c');
   document.getElementById('startCardTitle').textContent = CFG.startTitle || L.defStartTitle;
   document.getElementById('startCardDesc').textContent = CFG.startDesc || L.defStartDesc;
@@ -3432,7 +3501,7 @@ function applyLiveConfig(newCfg) {
 
   var eScr = document.getElementById('endScreen');
   eScr.style.background = CFG.endBgImage
-    ? 'url("' + CFG.endBgImage + '") center / cover no-repeat'
+    ? cssUrl(CFG.endBgImage) + ' center / cover no-repeat'
     : (CFG.endBgColor || '#2ec4b6');
   document.getElementById('endCardTitle').textContent = CFG.endTitle || L.defEndTitle;
   document.getElementById('endCardDesc').textContent = CFG.endDesc || L.defEndDesc;
